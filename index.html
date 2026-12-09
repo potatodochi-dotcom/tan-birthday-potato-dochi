@@ -119,6 +119,102 @@
             text-shadow: 1.5px 1.5px 0px #2C2A29;
         }
 
+        /* 영수증 기계 & 쭈우욱 출력 애니메이션 */
+        .receipt-printer-shell {
+            background-color: #F4EFE6;
+            border: 2px solid #2C2A29;
+            box-shadow: 3px 4px 0px rgba(44, 42, 41, 0.12);
+        }
+
+        .receipt-slot {
+            background-color: #2C2A29;
+            border-radius: 999px;
+            height: 10px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .receipt-paper-wrapper {
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-28px);
+            transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .receipt-paper-wrapper.is-printed {
+            max-height: 900px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes receiptFeed {
+            0% { max-height: 0; opacity: 0; transform: translateY(-32px); }
+            25% { opacity: 1; }
+            100% { max-height: 900px; opacity: 1; transform: translateY(0); }
+        }
+
+        .receipt-feed-anim {
+            animation: receiptFeed 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .receipt-paper {
+            background-color: #FAF7F2;
+            border-left: 1px dashed #C8B9A6;
+            border-right: 1px dashed #C8B9A6;
+            box-shadow: 0 6px 16px rgba(44, 42, 41, 0.1);
+            position: relative;
+            color: #2C2A29;
+        }
+
+        .receipt-sawtooth {
+            height: 8px;
+            width: 100%;
+            background-image: linear-gradient(135deg, #FAF7F2 50%, transparent 50%), linear-gradient(225deg, #FAF7F2 50%, transparent 50%);
+            background-position: top left;
+            background-size: 12px 8px;
+            background-repeat: repeat-x;
+        }
+
+        .receipt-sawtooth-bottom {
+            height: 8px;
+            width: 100%;
+            background-image: linear-gradient(45deg, #FAF7F2 50%, transparent 50%), linear-gradient(315deg, #FAF7F2 50%, transparent 50%);
+            background-position: bottom left;
+            background-size: 12px 8px;
+            background-repeat: repeat-x;
+        }
+
+        .receipt-ascii {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.3;
+            white-space: pre;
+            text-align: center;
+            color: #2C2A29;
+        }
+
+        .receipt-barcode {
+            height: 28px;
+            width: 100%;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #2C2A29 0px,
+                #2C2A29 2px,
+                transparent 2px,
+                transparent 4px,
+                #2C2A29 4px,
+                #2C2A29 5px,
+                transparent 5px,
+                transparent 8px,
+                #2C2A29 8px,
+                #2C2A29 11px,
+                transparent 11px,
+                transparent 13px
+            );
+            opacity: 0.85;
+        }
+
         .stealth-admin-dot {
             position: relative;
             z-index: 10;
@@ -340,6 +436,84 @@
             <i class="fa-solid fa-gift"></i>
             <span>캡슐 뽑기 (1회 소모)</span>
         </button>
+
+        <!-- 영수증 출력기 -->
+        <div class="w-full receipt-printer-shell rounded-2xl p-3 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    <span class="text-[10px] font-mono font-black tracking-wider text-stone-800 uppercase">TAN GACHA RECEIPT</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="printGachaReceipt(true)"
+                        class="px-2.5 py-1 bg-[#2C2A29] hover:bg-stone-700 text-white font-bold text-[10px] rounded-lg transition-colors flex items-center gap-1">
+                        <i class="fa-solid fa-receipt text-[9px]"></i>
+                        <span>영수증 뽑기</span>
+                    </button>
+                    <button type="button" id="toggleReceiptBtn" onclick="toggleReceiptPaper()"
+                        class="hidden px-2 py-1 bg-white hover:bg-[#EFE8DC] text-stone-700 border border-[#D8C5B2] font-bold text-[10px] rounded-lg transition-colors">
+                        접기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 영수증 출력 슬롯 -->
+            <div class="receipt-slot w-full mb-1"></div>
+
+            <!-- 영수증 용지 영역 -->
+            <div id="receiptPaperWrapper" class="receipt-paper-wrapper">
+                <div class="receipt-sawtooth"></div>
+                <div id="receiptPrintableCard" class="receipt-paper px-3.5 py-3 text-[11px] font-mono">
+                    <div class="receipt-ascii mb-2">⌒―⌒ 💭
+( ･(ｪ)･)
+/  ⌒ヽ
+人＿__つ_つ</div>
+
+                    <div class="text-center border-b border-dashed border-[#2C2A29]/50 pb-2 mb-2">
+                        <div class="text-xs font-black tracking-widest text-stone-900">TAN CAPSULE PICK</div>
+                        <div class="text-[10px] font-bold text-themeRed">★ HAPPY BIRTHDAY TAN ★</div>
+                    </div>
+
+                    <div class="flex justify-between text-[9px] text-stone-600 mb-2">
+                        <span>DATE: <strong id="receiptDate">-</strong></span>
+                        <span>NO. <strong id="receiptOrderNo">-</strong></span>
+                    </div>
+
+                    <div class="border-t border-b border-dashed border-[#2C2A29]/60 py-1.5 mb-2">
+                        <div class="flex justify-between text-[9px] font-black text-stone-500 mb-1">
+                            <span>CHARACTER (COUNT)</span>
+                            <span>QTY</span>
+                        </div>
+                        <div id="receiptSummaryList" class="space-y-1"></div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="text-[9px] font-black text-stone-500 mb-1">DRAWN LOG (뽑은 순서)</div>
+                        <div id="receiptHistoryList" class="max-h-28 overflow-y-auto space-y-0.5 text-[10px] text-stone-700 pr-1"></div>
+                    </div>
+
+                    <div class="border-t-2 border-double border-[#2C2A29]/70 pt-2 mt-2 flex items-baseline justify-between">
+                        <span class="text-[10px] font-black text-stone-800">TOTAL DRAWN</span>
+                        <span id="receiptTotalCount" class="text-sm font-black text-themeRed">0개</span>
+                    </div>
+
+                    <div class="mt-3 pt-2 border-t border-dashed border-[#2C2A29]/40 flex flex-col items-center">
+                        <div class="receipt-barcode mb-1"></div>
+                        <div id="receiptBarcodeText" class="text-[8px] tracking-widest text-stone-500">0122-TAN-GACHA</div>
+                        <p class="text-[9px] text-stone-500 mt-1.5 text-center">탄님의 생일을 축하해 주셔서 고마워요!</p>
+                    </div>
+                </div>
+                <div class="receipt-sawtooth-bottom"></div>
+
+                <div class="mt-2 flex justify-end">
+                    <button type="button" onclick="downloadReceiptPng()"
+                        class="px-2.5 py-1 bg-themeRed hover:bg-[#B53E2E] text-white font-bold text-[10px] rounded-lg flex items-center gap-1 transition-colors">
+                        <i class="fa-solid fa-download text-[9px]"></i>
+                        <span>영수증 이미지 저장</span>
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <!-- COMMENT BOARD & COLLECTION SECTION -->
         <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-2xl p-3 shadow-2xs space-y-2.5">
@@ -618,7 +792,7 @@
         };
 
         // 운영 전 원하시는 관리자 비밀번호로 변경해 주세요.
-        const ADMIN_PASSCODE = "0312";
+        const ADMIN_PASSCODE = "tan0122";
         const COMMENT_PREVIEW_LENGTH = 52;
         const COMMENT_MAX_LENGTH = 300;
 
@@ -658,22 +832,25 @@
             tickets: 3,
             comments: [],
             inventory: {},
+            drawHistory: [],
             myCommentIds: [],
             isAdmin: false
         };
 
         const expandedCommentIds = new Set();
+        let isReceiptOpen = false;
         let hiddenTriggerCount = 0;
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v21');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v22');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
                     state = { ...state, ...parsed };
                 } catch (e) {}
             }
+            if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
             clearChuteCapsule();
             renderUI();
 
@@ -690,7 +867,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v21', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v22', JSON.stringify(state));
             renderUI();
         }
 
@@ -711,6 +888,154 @@
             renderChamberCapsules();
             renderGallery();
             renderComments();
+            renderReceiptData();
+        }
+
+        function formatReceiptDateTime(date = new Date()) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function renderReceiptData() {
+            const summaryEl = document.getElementById('receiptSummaryList');
+            const historyEl = document.getElementById('receiptHistoryList');
+            const totalEl = document.getElementById('receiptTotalCount');
+            const dateEl = document.getElementById('receiptDate');
+            const orderEl = document.getElementById('receiptOrderNo');
+            const barcodeTextEl = document.getElementById('receiptBarcodeText');
+
+            if (!summaryEl || !historyEl || !totalEl) return;
+
+            const history = Array.isArray(state.drawHistory) ? state.drawHistory : [];
+            const totalDrawn = history.length;
+
+            if (dateEl && !dateEl.dataset.customDate) {
+                dateEl.textContent = formatReceiptDateTime();
+            }
+            if (orderEl) {
+                orderEl.textContent = `#TAN-${String(totalDrawn).padStart(4, '0')}`;
+            }
+            if (barcodeTextEl) {
+                barcodeTextEl.textContent = `0122-TAN-${String(totalDrawn).padStart(4, '0')}`;
+            }
+
+            totalEl.textContent = `${totalDrawn}개`;
+
+            if (totalDrawn === 0) {
+                summaryEl.innerHTML = `<div class="text-[10px] text-stone-500 py-1 text-center">아직 뽑은 캐릭터가 없습니다.</div>`;
+                historyEl.innerHTML = `<div class="text-[10px] text-stone-400 py-1 text-center">캡슐을 뽑으면 영수증에 기록됩니다.</div>`;
+                return;
+            }
+
+            const countsMap = new Map();
+            history.forEach(item => {
+                const key = `${item.name} (${item.grade})`;
+                countsMap.set(key, (countsMap.get(key) || 0) + 1);
+            });
+
+            summaryEl.innerHTML = '';
+            countsMap.forEach((qty, label) => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center text-[10px] text-stone-800';
+                row.innerHTML = `<span class="truncate pr-2">${label}</span><span class="font-black shrink-0">${qty}개</span>`;
+                summaryEl.appendChild(row);
+            });
+
+            historyEl.innerHTML = '';
+            history.forEach((item, idx) => {
+                const line = document.createElement('div');
+                line.className = 'flex justify-between items-center gap-2';
+                const num = String(idx + 1).padStart(2, '0');
+                line.innerHTML = `<span class="truncate">${num}. [${item.grade}] ${item.name}</span><span class="text-[9px] text-stone-400 shrink-0">${item.time || ''}</span>`;
+                historyEl.appendChild(line);
+            });
+        }
+
+        window.printGachaReceipt = function(withSound = true) {
+            if (withSound) playSfx('turn');
+            const wrapper = document.getElementById('receiptPaperWrapper');
+            const toggleBtn = document.getElementById('toggleReceiptBtn');
+            const dateEl = document.getElementById('receiptDate');
+
+            if (dateEl) {
+                dateEl.dataset.customDate = '1';
+                dateEl.textContent = formatReceiptDateTime();
+            }
+            renderReceiptData();
+
+            isReceiptOpen = true;
+            if (toggleBtn) {
+                toggleBtn.classList.remove('hidden');
+                toggleBtn.textContent = '접기';
+            }
+
+            wrapper.classList.remove('is-printed', 'receipt-feed-anim');
+            void wrapper.offsetWidth;
+            wrapper.classList.add('is-printed', 'receipt-feed-anim');
+        }
+
+        window.toggleReceiptPaper = function() {
+            playSfx('click');
+            const wrapper = document.getElementById('receiptPaperWrapper');
+            const toggleBtn = document.getElementById('toggleReceiptBtn');
+
+            isReceiptOpen = !isReceiptOpen;
+            if (isReceiptOpen) {
+                wrapper.classList.remove('receipt-feed-anim');
+                wrapper.classList.add('is-printed');
+                if (toggleBtn) toggleBtn.textContent = '접기';
+            } else {
+                wrapper.classList.remove('is-printed', 'receipt-feed-anim');
+                if (toggleBtn) toggleBtn.textContent = '보기';
+            }
+        }
+
+        window.downloadReceiptPng = function() {
+            playSfx('win');
+            const card = document.getElementById('receiptPrintableCard');
+            if (!card) return;
+
+            const rect = card.getBoundingClientRect();
+            const scale = 2;
+            const width = Math.max(320, Math.round(rect.width * scale));
+            const height = Math.max(240, Math.round(rect.height * scale));
+
+            const clone = card.cloneNode(true);
+            clone.style.width = `${rect.width}px`;
+            clone.style.backgroundColor = '#FAF7F2';
+
+            const xhtml = new XMLSerializer().serializeToString(clone);
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+                    <foreignObject width="100%" height="100%" transform="scale(${scale})">
+                        <div xmlns="http://www.w3.org/1999/xhtml" style="font-family: Pretendard, monospace, sans-serif;">
+                            ${xhtml}
+                        </div>
+                    </foreignObject>
+                </svg>
+            `;
+
+            const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FAF7F2';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0);
+
+                const link = document.createElement('a');
+                link.download = `tan_birthday_receipt_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
         }
 
         window.handleHiddenAdminTrigger = function() {
@@ -998,6 +1323,13 @@
                 isDrawing = false;
 
                 state.inventory[reward.id] = (state.inventory[reward.id] || 0) + 1;
+                if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
+                state.drawHistory.push({
+                    id: reward.id,
+                    name: reward.name,
+                    grade: reward.grade,
+                    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+                });
                 saveApp();
 
                 openModalWithCapsuleAnimation(reward);
