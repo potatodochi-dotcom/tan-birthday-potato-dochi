@@ -304,7 +304,6 @@
                         </div>
                     </div>
 
-                    <!-- 배출구: 뽑기 전에는 비어 있고, 뽑을 때 캡슐이 떨어져 나타남 -->
                     <div class="w-16 h-14 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
                         <div id="chuteExitArea" class="w-full h-full flex items-center justify-center"></div>
                     </div>
@@ -342,7 +341,7 @@
                     <span>MESSAGES</span>
                     <span id="msgCount">총 0개</span>
                 </div>
-                <div id="messagesList" class="max-h-20 overflow-y-auto space-y-1 pr-1"></div>
+                <div id="messagesList" class="max-h-24 overflow-y-auto space-y-1 pr-1"></div>
             </div>
 
             <div class="border-t border-dashed border-[#D8C5B2] pt-1.5">
@@ -356,6 +355,37 @@
                 </div>
                 <p class="text-[9px] text-stone-500 mb-1.5">수집한 캐릭터를 누르면 상세 보기 및 저장이 가능해요.</p>
                 <div id="galleryGrid" class="grid grid-cols-4 gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+
+        <!-- 숨겨진 관리자 로그인 트리거 영역 -->
+        <div class="w-full mt-3 pt-2 border-t border-dashed border-[#D8C5B2]/70 flex items-center justify-between text-[9px] text-stone-400">
+            <span id="adminStatusBadge" class="hidden text-themeRed font-bold">● 관리자 모드 활성</span>
+            <span class="ml-auto cursor-pointer select-none opacity-40 hover:opacity-80" onclick="handleHiddenAdminTrigger()" title="·">
+                ·
+            </span>
+        </div>
+    </div>
+
+    <!-- 숨겨진 관리자 로그인 모달 -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-[#F7F3EC] border-2 border-themeRed rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
+            <h3 class="text-sm font-black text-stone-800 mb-2">관리자 인증</h3>
+            <p class="text-[11px] text-stone-600 mb-3">관리자 비밀번호를 입력하면 댓글 삭제가 가능해집니다.</p>
+            <input type="password" id="adminPassInput" placeholder="비밀번호 입력"
+                class="w-full px-3 py-2 border border-[#D8C5B2] rounded-xl text-xs bg-white/80 mb-2 focus:outline-none focus:border-themeRed">
+            <p id="adminLoginError" class="hidden w-full text-[10px] font-bold text-themeRed mb-2 text-left">
+                비밀번호가 올바르지 않습니다.
+            </p>
+            <div class="w-full grid grid-cols-2 gap-2">
+                <button onclick="closeAdminLoginModal()" 
+                    class="w-full py-2 bg-[#EFE8DC] text-stone-700 border border-[#D8C5B2] font-bold text-xs rounded-xl">
+                    취소
+                </button>
+                <button onclick="submitAdminLogin()" 
+                    class="w-full py-2 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-xs rounded-xl shadow">
+                    확인
+                </button>
             </div>
         </div>
     </div>
@@ -559,7 +589,7 @@
     <!-- FIREBASE SDKs & LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAI7nMFOM9wpNUAHXg-k9AF_Smb7D5Ai7M",
@@ -570,6 +600,9 @@
             appId: "1:368959983200:web:02c75f40820f0d9f30fd05",
             measurementId: "G-9MXKZ8DL99"
         };
+
+        // 운영 전 원하시는 관리자 비밀번호로 변경해 주세요.
+        const ADMIN_PASSCODE = "tan0122";
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -606,20 +639,30 @@
         let state = {
             tickets: 3,
             comments: [],
-            inventory: {}
+            inventory: {},
+            myCommentIds: [],
+            isAdmin: false
         };
 
+        let hiddenTriggerCount = 0;
+        let hiddenTriggerTimer = null;
+
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v17');
-            if (saved) { try { state = JSON.parse(saved); } catch (e) {} }
+            const saved = localStorage.getItem('tan_bday_scrapbook_v18');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } catch (e) {}
+            }
             clearChuteCapsule();
             renderUI();
 
             const q = query(collection(db, "comments"), orderBy("createdAt", "asc"));
             onSnapshot(q, (snapshot) => {
                 state.comments = [];
-                snapshot.forEach((doc) => {
-                    state.comments.push(doc.data());
+                snapshot.forEach((docSnap) => {
+                    state.comments.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 renderComments();
             }, (error) => {
@@ -628,7 +671,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v17', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v18', JSON.stringify(state));
             renderUI();
         }
 
@@ -640,8 +683,51 @@
             if (state.tickets < 1) draw1Btn.classList.add('opacity-50', 'cursor-not-allowed');
             else draw1Btn.classList.remove('opacity-50', 'cursor-not-allowed');
 
+            const badge = document.getElementById('adminStatusBadge');
+            if (badge) {
+                if (state.isAdmin) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
+            }
+
             renderChamberCapsules();
             renderGallery();
+            renderComments();
+        }
+
+        window.handleHiddenAdminTrigger = function() {
+            hiddenTriggerCount += 1;
+            clearTimeout(hiddenTriggerTimer);
+            hiddenTriggerTimer = setTimeout(() => { hiddenTriggerCount = 0; }, 2000);
+
+            if (hiddenTriggerCount >= 3) {
+                hiddenTriggerCount = 0;
+                if (state.isAdmin) {
+                    const logout = confirm("관리자 모드를 해제할까요?");
+                    if (logout) {
+                        state.isAdmin = false;
+                        saveApp();
+                    }
+                    return;
+                }
+                document.getElementById('adminPassInput').value = '';
+                document.getElementById('adminLoginError').classList.add('hidden');
+                document.getElementById('adminLoginModal').classList.remove('hidden');
+            }
+        }
+
+        window.closeAdminLoginModal = function() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        window.submitAdminLogin = function() {
+            const input = document.getElementById('adminPassInput').value;
+            if (input === ADMIN_PASSCODE) {
+                state.isAdmin = true;
+                saveApp();
+                document.getElementById('adminLoginModal').classList.add('hidden');
+            } else {
+                document.getElementById('adminLoginError').classList.remove('hidden');
+            }
         }
 
         function clearChuteCapsule() {
@@ -687,9 +773,81 @@
             const list = document.getElementById('messagesList');
             document.getElementById('msgCount').innerText = `총 ${state.comments.length}개`;
             list.innerHTML = '';
+
             state.comments.slice().reverse().forEach(c => {
-                list.insertAdjacentHTML('beforeend', `<div class="bg-white/70 border border-[#D8C5B2] rounded-lg p-1.5 text-xs flex justify-between items-center"><div><span class="font-black text-themeRed mr-1 text-[11px]">@${escapeHtml(c.nick)}</span><span class="text-stone-700 text-[11px]">${escapeHtml(c.msg)}</span></div><span class="text-[9px] text-stone-400 whitespace-nowrap">${c.time}</span></div>`);
+                const isMine = Array.isArray(state.myCommentIds) && state.myCommentIds.includes(c.id);
+                const canDelete = Boolean(state.isAdmin);
+
+                const row = document.createElement('div');
+                row.className = 'bg-white/70 border border-[#D8C5B2] rounded-lg p-1.5 text-xs flex justify-between items-center gap-1.5';
+
+                const textWrap = document.createElement('div');
+                textWrap.className = 'min-w-0 flex-1 break-all';
+                textWrap.innerHTML = `<span class="font-black text-themeRed mr-1 text-[11px]">@${escapeHtml(c.nick)}</span><span class="text-stone-700 text-[11px]">${escapeHtml(c.msg)}</span>${c.edited ? '<span class="text-[9px] text-stone-400 ml-1">(수정됨)</span>' : ''}`;
+
+                const actionWrap = document.createElement('div');
+                actionWrap.className = 'flex items-center gap-1 shrink-0';
+
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'text-[9px] text-stone-400 whitespace-nowrap';
+                timeSpan.innerText = c.time || '방금 전';
+                actionWrap.appendChild(timeSpan);
+
+                if (isMine) {
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'text-[9px] font-bold text-stone-600 hover:text-themeRed px-1 py-0.5 rounded bg-[#F4EFE6] border border-[#D8C5B2]';
+                    editBtn.innerText = '수정';
+                    editBtn.onclick = () => window.editMyComment(c.id, c.msg);
+                    actionWrap.appendChild(editBtn);
+                }
+
+                if (canDelete) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'text-[9px] font-bold text-white bg-themeRed hover:bg-[#B53E2E] px-1.5 py-0.5 rounded';
+                    delBtn.innerText = '삭제';
+                    delBtn.onclick = () => window.adminDeleteComment(c.id);
+                    actionWrap.appendChild(delBtn);
+                }
+
+                row.appendChild(textWrap);
+                row.appendChild(actionWrap);
+                list.appendChild(row);
             });
+        }
+
+        window.editMyComment = async function(commentId, currentMsg) {
+            if (!Array.isArray(state.myCommentIds) || !state.myCommentIds.includes(commentId)) return;
+            const updated = prompt("수정할 축하 메시지를 입력해 주세요. (최대 40자)", currentMsg);
+            if (updated === null) return;
+            const trimmed = updated.trim().slice(0, 40);
+            if (!trimmed) return;
+
+            try {
+                await updateDoc(doc(db, "comments", commentId), {
+                    msg: trimmed,
+                    edited: true
+                });
+                playSfx('click');
+            } catch (err) {
+                console.error("댓글 수정 실패:", err);
+                alert("댓글 수정 중 오류가 발생했습니다.");
+            }
+        }
+
+        window.adminDeleteComment = async function(commentId) {
+            if (!state.isAdmin) return;
+            const ok = confirm("이 댓글을 삭제할까요?");
+            if (!ok) return;
+
+            try {
+                await deleteDoc(doc(db, "comments", commentId));
+                playSfx('click');
+            } catch (err) {
+                console.error("댓글 삭제 실패:", err);
+                alert("댓글 삭제 중 오류가 발생했습니다.");
+            }
         }
 
         window.renderGallery = function() {
@@ -727,20 +885,27 @@
         window.handleCommentSubmit = async function(e) {
             e.preventDefault();
             playSfx('click');
-            const nick = document.getElementById('nickInput').value.trim();
-            const msg = document.getElementById('msgInput').value.trim();
+            const nickInput = document.getElementById('nickInput');
+            const msgInput = document.getElementById('msgInput');
+            const nick = nickInput.value.trim();
+            const msg = msgInput.value.trim();
             if (!nick || !msg) return;
 
+            const nowTime = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
             try {
-                await addDoc(collection(db, "comments"), {
+                const docRef = await addDoc(collection(db, "comments"), {
                     nick: nick,
                     msg: msg,
-                    time: '방금 전',
-                    createdAt: Date.now()
+                    time: nowTime,
+                    createdAt: Date.now(),
+                    edited: false
                 });
+                if (!Array.isArray(state.myCommentIds)) state.myCommentIds = [];
+                state.myCommentIds.push(docRef.id);
                 state.tickets += 22;
                 saveApp();
-                document.getElementById('msgInput').value = '';
+                msgInput.value = '';
             } catch (err) {
                 console.error("댓글 저장 실패:", err);
                 alert("댓글 저장 중 오류가 발생했습니다.");
@@ -849,7 +1014,7 @@
         }
 
         function escapeHtml(str) {
-            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
         }
 
         window.onload = window.initApp;
