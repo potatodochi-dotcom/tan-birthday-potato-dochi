@@ -24,7 +24,8 @@
                         themeCream: '#F4EFE6',
                         themePaper: '#EFE8DC',
                         themePink: '#E8A598',
-                        themeBorder: '#D8C5B2'
+                        themeBorder: '#D8C5B2',
+                        themeBlue: '#2563EB'
                     },
                     fontFamily: {
                         pretendard: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
@@ -35,9 +36,7 @@
         }
     </script>
     <style>
-        * { 
-            box-sizing: border-box; 
-        }
+        * { box-sizing: border-box; }
         html, body {
             width: 100%;
             max-width: 100vw;
@@ -99,6 +98,26 @@
             font-weight: normal;
         }
 
+        .sketch-gacha-body {
+            background-color: #F7F3EC;
+            border: 2.5px solid #2C2A29;
+            box-shadow: 4px 5px 0px rgba(44, 42, 41, 0.14);
+        }
+
+        .sketch-poster {
+            background-color: #F4EFE6;
+            border: 2px solid #2C2A29;
+        }
+
+        .sketch-title-poster {
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            color: #C94A38;
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            text-shadow: 1.5px 1.5px 0px #2C2A29;
+        }
+
         @keyframes gachaShake {
             0% { transform: translate(0, 0) rotate(0deg); }
             20% { transform: translate(-3px, 2px) rotate(-1deg); }
@@ -114,6 +133,14 @@
             100% { transform: rotate(360deg); }
         }
         .turn-dial { animation: dialRotate 0.6s ease-in-out; }
+
+        @keyframes capsuleDropIntoChute {
+            0% { transform: translateY(-42px) rotate(-25deg) scale(0.85); opacity: 0; }
+            55% { transform: translateY(3px) rotate(8deg) scale(1.04); opacity: 1; }
+            78% { transform: translateY(-4px) rotate(-4deg) scale(0.98); opacity: 1; }
+            100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+        }
+        .chute-capsule-drop { animation: capsuleDropIntoChute 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         @keyframes capsuleGlow {
             0% { transform: scale(0.6); opacity: 0; filter: brightness(1); }
@@ -131,9 +158,39 @@
 
     <div class="vintage-doily-ring"></div>
 
+    <!-- 입장 안내 공지 모달 -->
+    <div id="noticeModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-[#F7F3EC] border-2 border-themeRed rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-1.5 bg-[#F4EFE6] border border-[#D8C5B2] rounded-full px-3 py-0.5 mb-2">
+                <i class="fa-solid fa-scroll text-themeRed text-[10px]"></i>
+                <span class="text-[10px] font-black tracking-wider text-themeRed uppercase">NOTICE</span>
+            </div>
+            <h2 class="text-base font-black text-stone-800 mb-3">사이트 이용 안내</h2>
+
+            <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-2xl p-3.5 text-left space-y-2 text-[11px] text-stone-700 leading-relaxed mb-4">
+                <p class="flex items-start gap-1.5">
+                    <span class="text-themeRed font-black">•</span>
+                    <span>이곳은 <strong>제타 제작자 탄(@TAN_0122)</strong> 님의 생일을 기념해 제작된 축하 웹사이트입니다.</span>
+                </p>
+                <p class="flex items-start gap-1.5">
+                    <span class="text-themeRed font-black">•</span>
+                    <span>생일 축하 목적 외의 부적절한 메시지가 등록될 경우, <strong>제작자 판단에 따라 별도 안내 없이 삭제</strong>될 수 있습니다.</span>
+                </p>
+                <p class="flex items-start gap-1.5">
+                    <span class="text-themeRed font-black">•</span>
+                    <span>페이지 곳곳에 <strong>숨겨진 이스터에그 3개</strong>가 준비되어 있으니, 이것저것 눌러보며 찾아보시는 걸 추천드려요!</span>
+                </p>
+            </div>
+
+            <button id="agreeBtn" onclick="closeNoticeModal()" 
+                class="w-full py-2.5 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-xs rounded-xl shadow border-b-2 border-[#9A3022] transition-all">
+                확인했어요
+            </button>
+        </div>
+    </div>
+
     <div class="scrapbook-card rounded-[32px] p-4 sm:p-7 flex flex-col items-center my-auto overflow-hidden relative">
         
-        <!-- 상단 헤더 바 -->
         <div class="w-full flex items-center justify-center text-[11px] font-serif text-stone-600 border-b border-[#D8C5B2] pb-2 mb-3 tracking-wider">
             <span class="font-bold tracking-widest uppercase text-stone-700 text-[11px]">@TAN_0122</span>
         </div>
@@ -162,7 +219,6 @@
             </div>
 
             <div class="flex flex-col items-center justify-center my-1 relative w-full">
-                <!-- 수정: 오른쪽 별에도 animate-bounce 추가 -->
                 <div class="absolute -top-1 right-4 text-themeRed text-xs animate-bounce">✦</div>
                 <h1 class="vintage-calligraphy-main">
                     Happy Birthday,
@@ -187,54 +243,80 @@
                 <span class="font-bold text-stone-700 text-xs">보유 뽑기권</span>
             </div>
             <div id="ticketCount" class="bg-themeRed text-white font-black text-xs px-3 py-1 rounded-xl shadow-2xs">
-                1개
+                3개
             </div>
         </div>
 
-        <!-- GACHA MACHINE -->
-        <div id="gachaMachine" class="w-full bg-[#F4EFE6] border-2 border-themeRed rounded-3xl p-2.5 shadow-md flex flex-col items-center mb-3 relative">
-            <div class="w-full bg-themeRed rounded-t-xl py-1.5 px-3 flex items-center justify-between border-b border-[#F4EFE6]">
-                <div class="flex gap-1.5 w-12">
-                    <div class="w-2 h-2 rounded-full bg-white opacity-80"></div>
-                    <div class="w-2 h-2 rounded-full bg-white opacity-80"></div>
-                    <div class="w-2 h-2 rounded-full bg-white opacity-80"></div>
-                </div>
-                <span class="text-[11px] font-black text-white tracking-widest font-mono text-center flex-1">LUCKY</span>
-                <div class="w-12 flex justify-end">
-                    <i class="fa-solid fa-star text-amber-200 text-xs"></i>
-                </div>
+        <!-- ILLUSTRATION-INSPIRED GACHA MACHINE -->
+        <div id="gachaMachine" class="w-full sketch-gacha-body rounded-3xl overflow-hidden flex flex-col items-center mb-3 relative">
+            <div class="w-full h-5 bg-themeRed border-b-2 border-[#2C2A29] flex items-center justify-between px-3">
+                <span class="w-8 h-1 bg-white/40 rounded-full"></span>
+                <span class="text-[9px] font-mono font-bold text-white tracking-widest">LUCKY CAPSULE</span>
+                <span class="w-8 h-1 bg-white/40 rounded-full"></span>
             </div>
 
-            <div class="relative w-full h-44 bg-gradient-to-b from-[#EFE8DC] to-[#E4DCD0] border-2 border-[#D8C5B2] rounded-b-2xl overflow-hidden shadow-inner flex items-center justify-center my-1.5">
-                <div class="absolute top-2 left-4 w-3 h-24 bg-white opacity-40 rounded-full transform -rotate-12 pointer-events-none z-10"></div>
-                <div id="capsuleChamber" class="w-full h-full p-2 grid grid-cols-4 gap-2 items-end justify-items-center"></div>
-            </div>
-
-            <div class="w-full bg-[#EFE8DC] border-t-2 border-themeRed rounded-b-2xl p-2 flex flex-col items-center relative">
-                <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-xl p-2 flex items-center justify-around shadow-inner mb-1.5">
-                    <div class="flex flex-col items-center">
-                        <div class="w-1.5 h-5 bg-stone-500 rounded-full border border-stone-400"></div>
-                        <span class="text-[8px] font-black text-stone-400 mt-0.5">SLOT</span>
-                    </div>
-
-                    <div class="flex flex-col items-center cursor-pointer" onclick="drawCapsule()">
-                        <div id="turnDial" class="w-11 h-11 bg-[#F4EFE6] border-2 border-themeRed rounded-full shadow-xs flex items-center justify-center transition-transform active:scale-90">
-                            <div class="w-6 h-2.5 bg-themeRed rounded-full transform rotate-45"></div>
-                            <div class="absolute w-2.5 h-2.5 bg-amber-200 rounded-full"></div>
+            <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2.5 relative">
+                <div class="sketch-poster rounded-xl p-2.5 relative overflow-hidden">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-col text-left">
+                            <span class="sketch-title-poster text-xl sm:text-2xl">OPEN</span>
+                            <span class="sketch-title-poster text-xl sm:text-2xl">WHEN</span>
+                            <span class="sketch-title-poster text-xl sm:text-2xl">YOU'RE</span>
+                            <span class="sketch-title-poster text-xl sm:text-2xl">READY.</span>
                         </div>
-                        <span class="text-[8px] font-black text-themeRed mt-0.5">TURN ↻</span>
-                    </div>
-                </div>
 
-                <div class="w-20 h-8 bg-stone-900 rounded-t-full border-2 border-stone-700 shadow-inner flex items-center justify-center relative overflow-hidden">
-                    <div id="chuteExitArea" class="absolute bottom-1 z-20 hidden"></div>
+                        <div class="flex flex-col items-end justify-between gap-2">
+                            <div class="w-11 h-11 rounded-full bg-[#E8A598] border-2 border-[#2C2A29] flex items-center justify-center relative shadow-2xs">
+                                <div class="w-7 h-5 bg-[#F7F3EC] border border-[#2C2A29] rounded-xs flex items-center justify-center">
+                                    <span class="text-[9px] text-themeRed">♥</span>
+                                </div>
+                            </div>
+                            <span class="text-[9px] font-mono font-bold text-stone-700 bg-[#F7F3EC] border border-[#2C2A29] rounded-md px-1.5 py-0.5">
+                                FOR TAN
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="capsuleChamber" class="mt-2.5 pt-2 border-t border-dashed border-[#2C2A29]/40 grid grid-cols-6 gap-1.5 justify-items-center items-center"></div>
                 </div>
             </div>
+
+            <div class="w-full bg-[#F7F3EC] p-3 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2 text-[9px] font-mono text-stone-700">
+                    <div class="flex items-center gap-1.5">
+                        <span class="bg-[#F4EFE6] border border-[#2C2A29] rounded-md px-2 py-0.5 font-bold text-themeBlue">1 PLAY</span>
+                        <span class="bg-[#E8A598]/40 border border-[#2C2A29] rounded-md px-1.5 py-0.5 font-bold">TAN</span>
+                    </div>
+                    <span class="bg-themeBlue text-white border border-[#2C2A29] rounded-full px-2 py-0.5 font-bold tracking-wider">TURN ↻</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-0.5">
+                    <div class="flex-1 bg-[#F4EFE6] border border-[#2C2A29] rounded-xl p-2 text-left">
+                        <p class="text-[9px] font-bold text-stone-700 leading-snug">
+                            ▶ 핸들을 돌려서<br>오늘의 캡슐 1개를 뽑아보세요!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col items-center cursor-pointer shrink-0" onclick="drawCapsule()">
+                        <div id="turnDial" class="w-14 h-14 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
+                            <div class="w-9 h-4 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
+                            <span class="absolute -top-1 text-[8px] text-amber-200 font-bold">✦</span>
+                        </div>
+                    </div>
+
+                    <!-- 배출구: 뽑기 전에는 비어 있고, 뽑을 때 캡슐이 떨어져 나타남 -->
+                    <div class="w-16 h-14 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
+                        <div id="chuteExitArea" class="w-full h-full flex items-center justify-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full h-3 bg-themeRed border-t-2 border-[#2C2A29]"></div>
         </div>
 
-        <!-- DRAW BUTTON -->
-        <button id="drawBtn" onclick="drawCapsule()" 
-            class="w-full py-3 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-sm rounded-2xl shadow-xs border-b-2 border-[#9A3022] active:translate-y-0.5 active:border-b-0 transition-all flex items-center justify-center gap-2 mb-3">
+        <!-- 1회 뽑기 버튼 -->
+        <button id="draw1Btn" onclick="drawCapsule()" 
+            class="w-full py-3 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-xs sm:text-sm rounded-2xl shadow-xs border-b-2 border-[#9A3022] active:translate-y-0.5 active:border-b-0 transition-all flex items-center justify-center gap-1.5 mb-3">
             <i class="fa-solid fa-gift"></i>
             <span>캡슐 뽑기 (1회 소모)</span>
         </button>
@@ -251,7 +333,7 @@
                 <button type="submit" 
                     class="w-full py-1.5 bg-themeRed hover:bg-[#B53E2E] text-white font-bold text-xs rounded-xl shadow-2xs transition-colors flex items-center justify-center gap-1">
                     <i class="fa-solid fa-paper-plane text-[10px]"></i>
-                    <span>축하 메시지 남기고 뽑기권 +1 받기</span>
+                    <span>축하 메시지 남기고 뽑기권 +22 받기</span>
                 </button>
             </form>
 
@@ -272,16 +354,17 @@
                         0 / 20 수집됨
                     </span>
                 </div>
+                <p class="text-[9px] text-stone-500 mb-1.5">수집한 캐릭터를 누르면 상세 보기 및 저장이 가능해요.</p>
                 <div id="galleryGrid" class="grid grid-cols-4 gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
             </div>
         </div>
     </div>
 
-    <!-- REWARD MODAL POPUP -->
+    <!-- REWARD / COLLECTION DETAIL MODAL POPUP -->
     <div id="rewardModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div id="modalBox" class="relative w-full max-w-xs bg-[#F7F3EC] border-2 border-themeRed rounded-3xl p-5 shadow-2xl flex flex-col items-center transform transition-all scale-95 opacity-0">
             <div id="modalStepCapsule" class="flex flex-col items-center justify-center py-6">
-                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-themeRed to-amber-200 border-4 border-white shadow-lg flex items-center justify-center capsule-drop-anim">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-themeRed to-[#E8A598] border-4 border-white shadow-lg flex items-center justify-center capsule-drop-anim">
                     <i class="fa-solid fa-gift text-white text-2xl animate-bounce"></i>
                 </div>
                 <p class="text-xs font-bold text-themeRed mt-3 animate-pulse">✨ 캡슐이 빛나며 열리는 중...</p>
@@ -294,9 +377,55 @@
                 </div>
                 <h3 id="modalTitle" class="text-sm font-bold text-stone-800 text-center mb-1">캐릭터 이름</h3>
                 <p id="modalMsg" class="text-[11px] text-center text-stone-500 font-medium mb-3">설명 메시지</p>
-                <button onclick="closeModal()" 
-                    class="w-full py-2 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-xs rounded-xl shadow border-b-2 border-[#9A3022]">
-                    확인 및 도감에 저장
+
+                <div class="w-full grid grid-cols-2 gap-2">
+                    <button onclick="openSaveConfirmModal()" 
+                        class="w-full py-2 bg-[#F4EFE6] hover:bg-[#EFE8DC] text-themeRed border border-themeRed font-black text-xs rounded-xl flex items-center justify-center gap-1 transition-colors">
+                        <i class="fa-solid fa-download text-[11px]"></i>
+                        <span>일러스트 저장</span>
+                    </button>
+                    <button onclick="closeModal()" 
+                        class="w-full py-2 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-xs rounded-xl shadow border-b-2 border-[#9A3022]">
+                        확인
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVE CONFIRMATION POPUP -->
+    <div id="saveConfirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-[#F7F3EC] border-2 border-themeRed rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-1.5 bg-[#F4EFE6] border border-[#D8C5B2] rounded-full px-3 py-0.5 mb-2">
+                <i class="fa-solid fa-circle-exclamation text-themeRed text-[10px]"></i>
+                <span class="text-[10px] font-black tracking-wider text-themeRed uppercase">SAVE NOTICE</span>
+            </div>
+            <h3 class="text-sm font-black text-stone-800 mb-2.5">이미지 저장 안내</h3>
+
+            <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-2xl p-3 text-left space-y-1.5 text-[11px] text-stone-700 leading-relaxed mb-3">
+                <p>• <strong>상업적 이용, 2차 가공 및 무단 재배포</strong>는 불가능합니다.</p>
+                <p>• <strong>개인 소장용 저장 및 개인 SNS 업로드가 가능</strong>하며, 별도의 출처 표기 없이 업로드하실 수 있습니다.</p>
+                <p>• 단, SNS 업로드 시 <strong>본인이 제작한 것처럼 표기하는 자작 발언은 금지</strong>됩니다.</p>
+            </div>
+
+            <label class="w-full flex items-start gap-2 text-[11px] font-bold text-stone-800 cursor-pointer select-none mb-2 px-1 text-left">
+                <input type="checkbox" id="saveAgreeCheckbox" onchange="handleSaveAgreeChange()"
+                    class="w-4 h-4 accent-themeRed rounded cursor-pointer mt-0.5 shrink-0">
+                <span>위 안내를 읽었고, 그 안에서 사용할게요.</span>
+            </label>
+
+            <p id="saveAgreeWarning" class="hidden w-full text-[10px] font-bold text-themeRed mb-2 px-1 text-left">
+                체크박스를 눌러야 저장할 수 있습니다.
+            </p>
+
+            <div class="w-full grid grid-cols-2 gap-2">
+                <button onclick="closeSaveConfirmModal()" 
+                    class="w-full py-2 bg-[#EFE8DC] hover:bg-[#E4DCD0] text-stone-700 border border-[#D8C5B2] font-bold text-xs rounded-xl">
+                    취소
+                </button>
+                <button id="confirmSaveBtn" onclick="executeIllustrationDownload()" 
+                    class="w-full py-2 bg-themeRed hover:bg-[#B53E2E] text-white font-black text-xs rounded-xl shadow border-b-2 border-[#9A3022] opacity-50 cursor-not-allowed transition-all">
+                    저장하기
                 </button>
             </div>
         </div>
@@ -343,6 +472,87 @@
                     noteOsc.stop(now + idx * 0.08 + 0.25);
                 });
             }
+        }
+
+        window.closeNoticeModal = function() {
+            playSfx('click');
+            document.getElementById('noticeModal').classList.add('hidden');
+        }
+
+        window.openSaveConfirmModal = function() {
+            playSfx('click');
+            const checkbox = document.getElementById('saveAgreeCheckbox');
+            const btn = document.getElementById('confirmSaveBtn');
+            const warning = document.getElementById('saveAgreeWarning');
+
+            checkbox.checked = false;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            warning.classList.add('hidden');
+
+            document.getElementById('saveConfirmModal').classList.remove('hidden');
+        }
+
+        window.closeSaveConfirmModal = function() {
+            playSfx('click');
+            document.getElementById('saveConfirmModal').classList.add('hidden');
+        }
+
+        window.handleSaveAgreeChange = function() {
+            const checkbox = document.getElementById('saveAgreeCheckbox');
+            const btn = document.getElementById('confirmSaveBtn');
+            const warning = document.getElementById('saveAgreeWarning');
+
+            if (checkbox.checked) {
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                warning.classList.add('hidden');
+            } else {
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        window.executeIllustrationDownload = function() {
+            const checkbox = document.getElementById('saveAgreeCheckbox');
+            const warning = document.getElementById('saveAgreeWarning');
+
+            if (!checkbox.checked) {
+                warning.classList.remove('hidden');
+                return;
+            }
+
+            if (!window.currentSelectedReward) return;
+
+            playSfx('win');
+            const reward = window.currentSelectedReward;
+            const svgEl = document.querySelector('#modalAvatarSvg svg');
+            if (!svgEl) return;
+
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svgEl);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 400;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#F4EFE6';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const pngUrl = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `tan_birthday_${reward.id}_${reward.name}.png`;
+                link.href = pngUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(url);
+                document.getElementById('saveConfirmModal').classList.add('hidden');
+            };
+            img.src = url;
         }
     </script>
 
@@ -394,14 +604,15 @@
         }
 
         let state = {
-            tickets: 1,
+            tickets: 3,
             comments: [],
             inventory: {}
         };
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v9');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v17');
             if (saved) { try { state = JSON.parse(saved); } catch (e) {} }
+            clearChuteCapsule();
             renderUI();
 
             const q = query(collection(db, "comments"), orderBy("createdAt", "asc"));
@@ -417,29 +628,59 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v9', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v17', JSON.stringify(state));
             renderUI();
         }
 
         window.renderUI = function() {
             document.getElementById('ticketCount').innerText = `${state.tickets}개`;
-            const drawBtn = document.getElementById('drawBtn');
-            drawBtn.disabled = state.tickets <= 0;
-            if (state.tickets <= 0) drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            else drawBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            const draw1Btn = document.getElementById('draw1Btn');
+
+            draw1Btn.disabled = state.tickets < 1;
+            if (state.tickets < 1) draw1Btn.classList.add('opacity-50', 'cursor-not-allowed');
+            else draw1Btn.classList.remove('opacity-50', 'cursor-not-allowed');
 
             renderChamberCapsules();
             renderGallery();
         }
 
+        function clearChuteCapsule() {
+            const chute = document.getElementById('chuteExitArea');
+            if (chute) chute.innerHTML = '';
+        }
+
+        function dropCapsuleIntoChute(reward) {
+            const chute = document.getElementById('chuteExitArea');
+            if (!chute) return;
+            const topColor = reward.grade === 'UR' ? '#C94A38' : '#F7F3EC';
+            const bottomColor = reward.grade === 'UR' ? '#2563EB' : '#E8A598';
+            chute.innerHTML = `
+                <div class="w-9 h-9 rounded-full border-2 border-[#2C2A29] flex flex-col overflow-hidden shadow-2xs chute-capsule-drop">
+                    <div class="w-full h-1/2" style="background-color: ${topColor};"></div>
+                    <div class="w-full h-1/2" style="background-color: ${bottomColor};"></div>
+                </div>
+            `;
+        }
+
         function renderChamberCapsules() {
             const chamber = document.getElementById('capsuleChamber');
             chamber.innerHTML = '';
-            const colors = [{ t: '#C94A38', b: '#E8A598' }, { t: '#87CEEB', b: '#F4EFE6' }, { t: '#E8A598', b: '#87CEEB' }, { t: '#F4EFE6', b: '#C94A38' }];
-            for (let i = 0; i < 9; i++) {
-                const c = colors[i % colors.length];
-                chamber.insertAdjacentHTML('beforeend', `<div class="w-6 h-6 rounded-full shadow-2xs border border-white flex flex-col overflow-hidden"><div class="w-full h-1/2" style="background-color: ${c.t};"></div><div class="w-full h-1/2" style="background-color: ${c.b};"></div></div>`);
-            }
+            const colors = [
+                { t: '#E8A598', b: '#2563EB' },
+                { t: '#F7F3EC', b: '#C94A38' },
+                { t: '#2563EB', b: '#F7F3EC' },
+                { t: '#C94A38', b: '#E8A598' },
+                { t: '#F7F3EC', b: '#2563EB' },
+                { t: '#E8A598', b: '#F7F3EC' }
+            ];
+            colors.forEach(c => {
+                chamber.insertAdjacentHTML('beforeend', `
+                    <div class="w-6 h-6 rounded-full border-[1.5px] border-[#2C2A29] flex flex-col overflow-hidden shadow-2xs">
+                        <div class="w-full h-1/2" style="background-color: ${c.t};"></div>
+                        <div class="w-full h-1/2" style="background-color: ${c.b};"></div>
+                    </div>
+                `);
+            });
         }
 
         function renderComments() {
@@ -461,20 +702,23 @@
                 if (cnt > 0) countCollected++;
                 const isHave = cnt > 0;
 
-                const item = `
-                    <div class="bg-white border ${isHave ? 'border-themeRed/50' : 'border-[#D8C5B2]'} rounded-xl p-1.5 flex flex-col items-center justify-between shadow-2xs ${!isHave ? 'opacity-40 grayscale' : ''}">
-                        <span class="text-[8px] font-black px-1.5 rounded-full text-white ${r.badgeColor}">
-                            ${r.grade}
-                        </span>
-                        <div class="w-7 h-7 my-1 flex items-center justify-center">
-                            ${isHave ? r.svg : `<div class="w-6 h-6 rounded-full bg-stone-200 flex items-center justify-center text-[9px] text-stone-500 font-bold">?</div>`}
-                        </div>
-                        <span class="text-[8px] font-bold text-stone-700 truncate w-full text-center">
-                            ${isHave ? r.name : '알 수 없음'}
-                        </span>
+                const item = document.createElement('div');
+                item.className = `bg-white border ${isHave ? 'border-themeRed/50 cursor-pointer hover:border-themeRed' : 'border-[#D8C5B2]'} rounded-xl p-1.5 flex flex-col items-center justify-between shadow-2xs ${!isHave ? 'opacity-40 grayscale' : ''}`;
+                if (isHave) {
+                    item.onclick = () => openCollectedModal(r);
+                }
+                item.innerHTML = `
+                    <span class="text-[8px] font-black px-1.5 rounded-full text-white ${r.badgeColor}">
+                        ${r.grade}
+                    </span>
+                    <div class="w-7 h-7 my-1 flex items-center justify-center">
+                        ${isHave ? r.svg : `<div class="w-6 h-6 rounded-full bg-stone-200 flex items-center justify-center text-[9px] text-stone-500 font-bold">?</div>`}
                     </div>
+                    <span class="text-[8px] font-bold text-stone-700 truncate w-full text-center">
+                        ${isHave ? r.name : '알 수 없음'}
+                    </span>
                 `;
-                grid.insertAdjacentHTML('beforeend', item);
+                grid.appendChild(item);
             });
 
             document.getElementById('collectionStat').innerText = `${countCollected} / ${REWARDS.length} 수집됨`;
@@ -494,7 +738,7 @@
                     time: '방금 전',
                     createdAt: Date.now()
                 });
-                state.tickets += 1;
+                state.tickets += 22;
                 saveApp();
                 document.getElementById('msgInput').value = '';
             } catch (err) {
@@ -505,8 +749,9 @@
 
         let isDrawing = false;
         window.drawCapsule = function() {
-            if (isDrawing || state.tickets <= 0) return;
+            if (isDrawing || state.tickets < 1) return;
             isDrawing = true;
+            clearChuteCapsule();
             playSfx('turn');
             state.tickets -= 1;
             saveApp();
@@ -516,17 +761,22 @@
             machine.classList.add('shake-active');
             dial.classList.add('turn-dial');
 
+            const reward = pickReward();
+
+            setTimeout(() => {
+                dropCapsuleIntoChute(reward);
+            }, 350);
+
             setTimeout(() => {
                 machine.classList.remove('shake-active');
                 dial.classList.remove('turn-dial');
                 isDrawing = false;
-                
-                const reward = pickReward();
+
                 state.inventory[reward.id] = (state.inventory[reward.id] || 0) + 1;
                 saveApp();
-                
+
                 openModalWithCapsuleAnimation(reward);
-            }, 600);
+            }, 950);
         }
 
         function pickReward() {
@@ -539,6 +789,33 @@
             return REWARDS[0];
         }
 
+        function fillRewardContent(reward) {
+            window.currentSelectedReward = reward;
+            document.getElementById('modalGradeBadge').innerText = reward.grade;
+            document.getElementById('modalGradeBadge').className = `px-3 py-0.5 rounded-full font-black text-xs text-white shadow-xs mb-2 ${reward.badgeColor}`;
+            document.getElementById('modalAvatarSvg').innerHTML = reward.svg;
+            document.getElementById('modalTitle').innerText = reward.name;
+            document.getElementById('modalMsg').innerText = reward.msg;
+        }
+
+        window.openCollectedModal = function(reward) {
+            playSfx('click');
+            const modal = document.getElementById('rewardModal');
+            const stepCapsule = document.getElementById('modalStepCapsule');
+            const stepContent = document.getElementById('modalStepContent');
+            const box = document.getElementById('modalBox');
+
+            stepCapsule.classList.add('hidden');
+            stepContent.classList.remove('hidden');
+            fillRewardContent(reward);
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.remove('scale-95', 'opacity-0');
+                box.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
         window.openModalWithCapsuleAnimation = function(reward) {
             const modal = document.getElementById('rewardModal');
             const stepCapsule = document.getElementById('modalStepCapsule');
@@ -547,6 +824,7 @@
 
             stepCapsule.classList.remove('hidden');
             stepContent.classList.add('hidden');
+
             modal.classList.remove('hidden');
             setTimeout(() => { box.classList.remove('scale-95', 'opacity-0'); box.classList.add('scale-100', 'opacity-100'); }, 10);
 
@@ -555,12 +833,7 @@
             setTimeout(() => {
                 stepCapsule.classList.add('hidden');
                 stepContent.classList.remove('hidden');
-
-                document.getElementById('modalGradeBadge').innerText = reward.grade;
-                document.getElementById('modalGradeBadge').className = `px-3 py-0.5 rounded-full font-black text-xs text-white shadow-xs mb-2 ${reward.badgeColor}`;
-                document.getElementById('modalAvatarSvg').innerHTML = reward.svg;
-                document.getElementById('modalTitle').innerText = reward.name;
-                document.getElementById('modalMsg').innerText = reward.msg;
+                fillRewardContent(reward);
             }, 1200);
         }
 
@@ -569,7 +842,10 @@
             const box = document.getElementById('modalBox');
             box.classList.remove('scale-100', 'opacity-100');
             box.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { modal.classList.add('hidden'); }, 200);
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                clearChuteCapsule();
+            }, 200);
         }
 
         function escapeHtml(str) {
