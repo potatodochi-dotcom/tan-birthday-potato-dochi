@@ -562,7 +562,7 @@
         <div class="w-full max-w-xs bg-[#F7F3EC] border-2 border-themeRed rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
             <h3 class="text-sm font-black text-stone-800 mb-2">관리자 인증</h3>
             <p class="text-[11px] text-stone-600 mb-3">관리자 비밀번호를 입력하면 댓글 삭제가 가능해집니다.</p>
-            <input type="password" id="adminPassInput" placeholder="0312"
+            <input type="password" id="adminPassInput" placeholder="비밀번호 입력"
                 class="w-full px-3 py-2 border border-[#D8C5B2] rounded-xl text-xs bg-white/80 mb-2 focus:outline-none focus:border-themeRed">
             <p id="adminLoginError" class="hidden w-full text-[10px] font-bold text-themeRed mb-2 text-left">
                 비밀번호가 올바르지 않습니다.
@@ -791,8 +791,7 @@
             measurementId: "G-9MXKZ8DL99"
         };
 
-        // 운영 전 원하시는 관리자 비밀번호로 변경해 주세요.
-        const ADMIN_PASSCODE = "tan0122";
+        const ADMIN_PASSCODE = "0312";
         const COMMENT_PREVIEW_LENGTH = 52;
         const COMMENT_MAX_LENGTH = 300;
 
@@ -843,7 +842,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v22');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v23');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -867,7 +866,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v22', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v23', JSON.stringify(state));
             renderUI();
         }
 
@@ -992,50 +991,215 @@
 
         window.downloadReceiptPng = function() {
             playSfx('win');
-            const card = document.getElementById('receiptPrintableCard');
-            if (!card) return;
+            const history = Array.isArray(state.drawHistory) ? state.drawHistory : [];
+            const dateText = document.getElementById('receiptDate')?.textContent || formatReceiptDateTime();
+            const orderText = document.getElementById('receiptOrderNo')?.textContent || '#TAN-0000';
+            const totalText = `${history.length}개`;
 
-            const rect = card.getBoundingClientRect();
-            const scale = 2;
-            const width = Math.max(320, Math.round(rect.width * scale));
-            const height = Math.max(240, Math.round(rect.height * scale));
+            const countsMap = new Map();
+            history.forEach(item => {
+                const key = `${item.name} (${item.grade})`;
+                countsMap.set(key, (countsMap.get(key) || 0) + 1);
+            });
 
-            const clone = card.cloneNode(true);
-            clone.style.width = `${rect.width}px`;
-            clone.style.backgroundColor = '#FAF7F2';
+            const summaryRows = Array.from(countsMap.entries());
+            const logRows = history.map((item, idx) => `${String(idx + 1).padStart(2, '0')}. [${item.grade}] ${item.name}`);
 
-            const xhtml = new XMLSerializer().serializeToString(clone);
-            const svg = `
-                <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-                    <foreignObject width="100%" height="100%" transform="scale(${scale})">
-                        <div xmlns="http://www.w3.org/1999/xhtml" style="font-family: Pretendard, monospace, sans-serif;">
-                            ${xhtml}
-                        </div>
-                    </foreignObject>
-                </svg>
-            `;
+            const width = 440;
+            const asciiLines = [
+                '⌒―⌒ 💭',
+                '( ･(ｪ)･)',
+                '/  ⌒ヽ',
+                '人＿__つ_つ'
+            ];
 
-            const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#FAF7F2';
-                ctx.fillRect(0, 0, width, height);
-                ctx.drawImage(img, 0, 0);
+            const baseHeight = 360;
+            const summaryHeight = Math.max(36, summaryRows.length * 24 + 28);
+            const logHeight = Math.max(36, logRows.length * 20 + 28);
+            const height = baseHeight + summaryHeight + logHeight;
 
+            const canvas = document.createElement('canvas');
+            canvas.width = width * 2;
+            canvas.height = height * 2;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(2, 2);
+
+            // 영수증 배경
+            ctx.fillStyle = '#FAF7F2';
+            ctx.fillRect(0, 0, width, height);
+
+            // 상/하단 톱니 테두리
+            ctx.fillStyle = '#EFE8DC';
+            for (let x = 0; x < width; x += 16) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + 8, 8);
+                ctx.lineTo(x + 16, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(x, height);
+                ctx.lineTo(x + 8, height - 8);
+                ctx.lineTo(x + 16, height);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            let y = 28;
+            ctx.fillStyle = '#2C2A29';
+            ctx.textAlign = 'center';
+            ctx.font = '13px monospace';
+            asciiLines.forEach(line => {
+                ctx.fillText(line, width / 2, y);
+                y += 17;
+            });
+
+            y += 8;
+            ctx.font = 'bold 16px Pretendard, sans-serif';
+            ctx.fillText('TAN CAPSULE PICK', width / 2, y);
+            y += 18;
+            ctx.fillStyle = '#C94A38';
+            ctx.font = 'bold 12px Pretendard, sans-serif';
+            ctx.fillText('★ HAPPY BIRTHDAY TAN ★', width / 2, y);
+
+            y += 18;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#8C7A6B';
+            ctx.beginPath();
+            ctx.moveTo(24, y);
+            ctx.lineTo(width - 24, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            y += 18;
+            ctx.fillStyle = '#57534E';
+            ctx.font = '11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`DATE: ${dateText}`, 24, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`NO. ${orderText}`, width - 24, y);
+
+            y += 14;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(24, y);
+            ctx.lineTo(width - 24, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 캐릭터별 집계
+            y += 18;
+            ctx.fillStyle = '#78716C';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('CHARACTER (COUNT)', 24, y);
+            ctx.textAlign = 'right';
+            ctx.fillText('QTY', width - 24, y);
+
+            y += 18;
+            ctx.fillStyle = '#2C2A29';
+            ctx.font = '12px Pretendard, sans-serif';
+            if (summaryRows.length === 0) {
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#78716C';
+                ctx.fillText('아직 뽑은 캐릭터가 없습니다.', width / 2, y);
+                y += 22;
+            } else {
+                summaryRows.forEach(([label, qty]) => {
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#2C2A29';
+                    ctx.fillText(label, 24, y);
+                    ctx.textAlign = 'right';
+                    ctx.font = 'bold 12px Pretendard, sans-serif';
+                    ctx.fillText(`${qty}개`, width - 24, y);
+                    ctx.font = '12px Pretendard, sans-serif';
+                    y += 22;
+                });
+            }
+
+            y += 4;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(24, y);
+            ctx.lineTo(width - 24, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 뽑은 순서 로그
+            y += 18;
+            ctx.fillStyle = '#78716C';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('DRAWN LOG (뽑은 순서)', 24, y);
+
+            y += 18;
+            ctx.font = '11px Pretendard, sans-serif';
+            if (logRows.length === 0) {
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#A8A29E';
+                ctx.fillText('캡슐을 뽑으면 영수증에 기록됩니다.', width / 2, y);
+                y += 20;
+            } else {
+                logRows.forEach(entry => {
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#44403C';
+                    ctx.fillText(entry, 24, y);
+                    y += 19;
+                });
+            }
+
+            // 합계
+            y += 6;
+            ctx.strokeStyle = '#2C2A29';
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(24, y);
+            ctx.lineTo(width - 24, y);
+            ctx.stroke();
+
+            y += 22;
+            ctx.fillStyle = '#2C2A29';
+            ctx.font = 'bold 13px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('TOTAL DRAWN', 24, y);
+            ctx.fillStyle = '#C94A38';
+            ctx.font = 'bold 16px Pretendard, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(totalText, width - 24, y);
+
+            // 바코드
+            y += 18;
+            ctx.fillStyle = '#2C2A29';
+            const barWidths = [2, 4, 2, 6, 2, 3, 5, 2, 4, 2, 6, 3, 2, 4, 5, 2, 3, 2, 5, 2, 4, 2, 3];
+            let bx = 80;
+            barWidths.forEach((bw, idx) => {
+                ctx.fillRect(bx, y, bw, 24);
+                bx += bw + (idx % 2 === 0 ? 3 : 5);
+            });
+
+            y += 36;
+            ctx.fillStyle = '#78716C';
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`0122-TAN-${String(history.length).padStart(4, '0')}`, width / 2, y);
+
+            y += 16;
+            ctx.font = '11px Pretendard, sans-serif';
+            ctx.fillText('탄님의 생일을 축하해 주셔서 고마워요!', width / 2, y);
+
+            try {
+                const dataUrl = canvas.toDataURL('image/png');
                 const link = document.createElement('a');
                 link.download = `tan_birthday_receipt_${Date.now()}.png`;
-                link.href = canvas.toDataURL('image/png');
+                link.href = dataUrl;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-            };
-            img.src = url;
+            } catch (err) {
+                console.error('영수증 저장 실패:', err);
+                alert('영수증 이미지 저장 중 오류가 발생했습니다.');
+            }
         }
 
         window.handleHiddenAdminTrigger = function() {
