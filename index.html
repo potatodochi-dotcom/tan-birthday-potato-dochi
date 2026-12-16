@@ -75,7 +75,21 @@
             height: auto;
             display: block;
             user-select: none;
-            pointer-events: none;
+        }
+
+        /* Main 1.png 내 접힌 영수증 영역 (이스터에그 #1) */
+        .main-receipt-hotspot {
+            position: absolute;
+            right: 4%;
+            top: 24%;
+            width: 24%;
+            height: 44%;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            z-index: 20;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .gacha-stage {
@@ -139,14 +153,6 @@
             padding: 0;
             z-index: 20;
             -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Gacha Page.png 내 접힌 영수증 영역 (이스터에그 #1) */
-        .receipt-art-hotspot {
-            left: 51%;
-            top: 10%;
-            width: 27%;
-            height: 78%;
         }
 
         /* Gacha Page.png 내 122¥ 영역 (이스터에그 #2) */
@@ -420,10 +426,11 @@
         
         <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-0.5">● 관리자 모드</span>
 
-        <!-- 상단 디자인 (Main 1.png) -->
+        <!-- 상단 디자인 (Main 1.png) + 이스터에그 1 (접힌 영수증) -->
         <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0 mb-1.5">
             <div class="top-design-wrap">
                 <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
+                <button type="button" onclick="openEasterEgg('star')" aria-label="숨겨진 메모 1" title="?" class="main-receipt-hotspot"></button>
             </div>
         </header>
 
@@ -452,9 +459,6 @@
                     <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
                         <!-- 뽑기 머신 포스터 -->
                         <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block select-none">
-
-                        <!-- 이스터에그 1: 포스터 내 접힌 영수증 -->
-                        <button type="button" onclick="openEasterEgg('star')" aria-label="숨겨진 메모 1" title="?" class="poster-hotspot receipt-art-hotspot"></button>
 
                         <!-- 이스터에그 2: 122¥ -->
                         <button type="button" onclick="openEasterEgg('price')" aria-label="숨겨진 메모 2" title="?" class="poster-hotspot price-hotspot"></button>
