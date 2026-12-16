@@ -243,13 +243,12 @@
             color: #2C2A29;
         }
 
-        .receipt-bear-paw {
-            position: absolute;
-            right: 12px;
-            bottom: 10px;
-            width: 24px;
-            height: 24px;
-            pointer-events: none;
+        .receipt-bear-paw-stamp {
+            width: 54px;
+            height: 54px;
+            transform: rotate(-14deg);
+            opacity: 0.92;
+            filter: drop-shadow(0 1px 0 rgba(44, 42, 41, 0.12));
         }
 
         .footer-meta-row {
@@ -380,7 +379,14 @@
 
     <div class="scrapbook-card rounded-[28px] p-3 flex flex-col items-center my-auto relative">
         
-        <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-0.5">● 관리자 모드</span>
+        <div id="adminBar" class="hidden w-full flex items-center justify-between mb-1 px-0.5">
+            <span id="adminStatusBadge" class="text-themeRed font-sans font-bold text-[10px]">● 관리자 모드</span>
+            <button type="button" onclick="adminResetTestState()"
+                class="px-2 py-0.5 bg-[#2C2A29] hover:bg-stone-700 text-white font-bold text-[10px] rounded-md transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-rotate-left text-[9px]"></i>
+                <span>테스트 리셋</span>
+            </button>
+        </div>
 
         <!-- 상단 디자인 (Main 1.png) + 이스터에그 1 (접힌 바코드 영수증) -->
         <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0 mb-1.5">
@@ -478,6 +484,17 @@
                         <div class="text-[10px] font-bold text-themeRed">★ HAPPY BIRTHDAY TAN ★</div>
                     </div>
 
+                    <!-- 이스터에그 3종 완료 시 눈에 띄는 곰 발자국 스탬프 (#2c2a29) -->
+                    <div id="receiptBearPawWrap" class="hidden my-2 py-1.5 border-y border-dashed border-[#2C2A29]/35 flex flex-col items-center justify-center">
+                        <svg id="receiptBearPaw" viewBox="0 0 32 32" class="receipt-bear-paw-stamp" aria-hidden="true">
+                            <circle cx="8.5" cy="9.5" r="3.1" fill="#2c2a29"/>
+                            <circle cx="14.2" cy="6.8" r="3.3" fill="#2c2a29"/>
+                            <circle cx="20.2" cy="7.2" r="3.2" fill="#2c2a29"/>
+                            <circle cx="25.2" cy="11.2" r="2.8" fill="#2c2a29"/>
+                            <path d="M16.2 13.5C11.3 13.5 8.2 17.1 8.8 21.8C9.3 25.4 12.2 26.8 16.2 26.8C20.2 26.8 23.2 25.3 23.7 21.6C24.3 17 21.1 13.5 16.2 13.5Z" fill="#2c2a29"/>
+                        </svg>
+                    </div>
+
                     <div class="flex justify-between text-[9px] text-stone-600 mb-2">
                         <span>DATE: <strong id="receiptDate">-</strong></span>
                         <span>NO. <strong id="receiptOrderNo">-</strong></span>
@@ -505,15 +522,6 @@
                         <div id="receiptBarcodeText" class="text-[8px] tracking-widest text-stone-500">0122-TAN-GACHA</div>
                         <p class="text-[9px] text-stone-500 mt-1.5 text-center">탄님의 생일을 축하해 주셔서 고마워요!</p>
                     </div>
-
-                    <!-- 이스터에그 3종 완료 시 우측 하단 곰 발자국 (#2c2a29) -->
-                    <svg id="receiptBearPaw" viewBox="0 0 32 32" class="receipt-bear-paw hidden" aria-hidden="true">
-                        <circle cx="8.5" cy="9.5" r="3.1" fill="#2c2a29"/>
-                        <circle cx="14.2" cy="6.8" r="3.3" fill="#2c2a29"/>
-                        <circle cx="20.2" cy="7.2" r="3.2" fill="#2c2a29"/>
-                        <circle cx="25.2" cy="11.2" r="2.8" fill="#2c2a29"/>
-                        <path d="M16.2 13.5C11.3 13.5 8.2 17.1 8.8 21.8C9.3 25.4 12.2 26.8 16.2 26.8C20.2 26.8 23.2 25.3 23.7 21.6C24.3 17 21.1 13.5 16.2 13.5Z" fill="#2c2a29"/>
-                    </svg>
                 </div>
                 <div class="receipt-sawtooth-bottom"></div>
 
@@ -935,6 +943,20 @@
             return !hadAllBefore && hasAllAfter;
         }
 
+        window.adminResetTestState = function() {
+            if (!state.isAdmin) return;
+            const ok = confirm("테스트용 뽑기권(3개), 뽑기 기록/도감, 이스터에그 진행도를 초기화할까요?");
+            if (!ok) return;
+
+            state.tickets = 3;
+            state.inventory = {};
+            state.drawHistory = [];
+            state.foundEasterEggs = [];
+            clearChuteCapsule();
+            saveApp();
+            playSfx('click');
+        }
+
         window.initApp = function() {
             const saved = localStorage.getItem('tan_bday_scrapbook_v49');
             if (saved) {
@@ -968,10 +990,10 @@
         window.renderUI = function() {
             document.getElementById('ticketCount').innerText = `${state.tickets}개`;
 
-            const badge = document.getElementById('adminStatusBadge');
-            if (badge) {
-                if (state.isAdmin) badge.classList.remove('hidden');
-                else badge.classList.add('hidden');
+            const adminBar = document.getElementById('adminBar');
+            if (adminBar) {
+                if (state.isAdmin) adminBar.classList.remove('hidden');
+                else adminBar.classList.add('hidden');
             }
 
             renderGallery();
@@ -991,11 +1013,11 @@
             const dateEl = document.getElementById('receiptDate');
             const orderEl = document.getElementById('receiptOrderNo');
             const barcodeTextEl = document.getElementById('receiptBarcodeText');
-            const pawEl = document.getElementById('receiptBearPaw');
+            const pawWrapEl = document.getElementById('receiptBearPawWrap');
 
-            if (pawEl) {
-                if (hasFoundAllEasterEggs()) pawEl.classList.remove('hidden');
-                else pawEl.classList.add('hidden');
+            if (pawWrapEl) {
+                if (hasFoundAllEasterEggs()) pawWrapEl.classList.remove('hidden');
+                else pawWrapEl.classList.add('hidden');
             }
 
             if (!summaryEl || !historyEl || !totalEl) return;
@@ -1084,10 +1106,12 @@
             }
         }
 
-        function drawBearPawOnCanvas(ctx, centerX, centerY, size = 24) {
+        function drawBearPawOnCanvas(ctx, centerX, centerY, size = 54, angleDeg = -14) {
             ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate((angleDeg * Math.PI) / 180);
             const s = size / 32;
-            ctx.translate(centerX - size / 2, centerY - size / 2);
+            ctx.translate(-size / 2, -size / 2);
             ctx.scale(s, s);
             ctx.fillStyle = '#2c2a29';
 
@@ -1143,9 +1167,10 @@
                 '人＿__つ_つ'
             ];
 
+            const pawBlockH = showBearPaw ? 74 : 0;
             const summaryBlockH = Math.max(40, summaryRows.length * 24 + 28);
             const logBlockH = Math.max(40, logRows.length * 20 + 28);
-            const bodyHeight = 335 + summaryBlockH + logBlockH;
+            const bodyHeight = 335 + pawBlockH + summaryBlockH + logBlockH;
             const paperHeight = sawtoothH + bodyHeight + sawtoothH;
 
             const canvasWidth = bgPad + paperWidth + bgPad;
@@ -1209,6 +1234,21 @@
             ctx.fillStyle = '#960a06';
             ctx.font = 'bold 12px Pretendard, sans-serif';
             ctx.fillText('★ HAPPY BIRTHDAY TAN ★', centerX, y);
+
+            if (showBearPaw) {
+                y += 14;
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(44, 42, 41, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(contentLeft, y);
+                ctx.lineTo(contentRight, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                y += 34;
+                drawBearPawOnCanvas(ctx, centerX, y, 54, -14);
+                y += 28;
+            }
 
             y += 18;
             ctx.setLineDash([4, 4]);
@@ -1330,10 +1370,6 @@
             y += 16;
             ctx.font = '11px Pretendard, sans-serif';
             ctx.fillText('탄님의 생일을 축하해 주셔서 고마워요!', centerX, y);
-
-            if (showBearPaw) {
-                drawBearPawOnCanvas(ctx, contentRight - 10, paperBottom - 16, 24);
-            }
 
             try {
                 const dataUrl = canvas.toDataURL('image/png');
