@@ -78,13 +78,13 @@
             pointer-events: none;
         }
 
-        /* Main 1.png의 DAY 우측 아래 붉은 별 영역 */
+        /* Main 1.png의 붉은 십자별 위치에만 맞춘 핫스팟 */
         .main-star-hotspot {
             position: absolute;
-            left: 74%;
-            top: 66%;
-            width: 13%;
-            height: 24%;
+            left: 78.2%;
+            top: 70.5%;
+            width: 5.2%;
+            height: 15%;
             cursor: pointer;
             background: transparent;
             border: none;
@@ -238,10 +238,31 @@
             color: #2C2A29;
         }
 
-        .stealth-admin-dot {
+        .receipt-bear-paw {
+            position: absolute;
+            right: 12px;
+            bottom: 10px;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+        }
+
+        .footer-meta-row {
             position: relative;
             z-index: 10;
-            margin-top: 8px;
+            margin-top: 6px;
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            font-size: 9px;
+            color: rgba(120, 113, 108, 0.75);
+            user-select: none;
+        }
+
+        .stealth-admin-dot {
             width: 14px;
             height: 14px;
             display: inline-flex;
@@ -249,11 +270,11 @@
             justify-content: center;
             font-size: 9px;
             line-height: 1;
-            color: rgba(216, 197, 178, 0.35);
+            color: rgba(216, 197, 178, 0.45);
             background: transparent;
             border: none;
             cursor: default;
-            user-select: none;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -356,7 +377,7 @@
         
         <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-0.5">● 관리자 모드</span>
 
-        <!-- 상단 디자인 (Main 1.png) + 이스터에그 1 (Y 밑 빨간 별) -->
+        <!-- 상단 디자인 (Main 1.png) + 이스터에그 1 (붉은 십자별) -->
         <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0 mb-1.5">
             <div class="top-design-wrap">
                 <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
@@ -486,6 +507,15 @@
                         <div id="receiptBarcodeText" class="text-[8px] tracking-widest text-stone-500">0122-TAN-GACHA</div>
                         <p class="text-[9px] text-stone-500 mt-1.5 text-center">탄님의 생일을 축하해 주셔서 고마워요!</p>
                     </div>
+
+                    <!-- 이스터에그 3종 완료 시 우측 하단 곰 발자국 (#2c2a29) -->
+                    <svg id="receiptBearPaw" viewBox="0 0 32 32" class="receipt-bear-paw hidden" aria-hidden="true">
+                        <circle cx="8.5" cy="9.5" r="3.1" fill="#2c2a29"/>
+                        <circle cx="14.2" cy="6.8" r="3.3" fill="#2c2a29"/>
+                        <circle cx="20.2" cy="7.2" r="3.2" fill="#2c2a29"/>
+                        <circle cx="25.2" cy="11.2" r="2.8" fill="#2c2a29"/>
+                        <path d="M16.2 13.5C11.3 13.5 8.2 17.1 8.8 21.8C9.3 25.4 12.2 26.8 16.2 26.8C20.2 26.8 23.2 25.3 23.7 21.6C24.3 17 21.1 13.5 16.2 13.5Z" fill="#2c2a29"/>
+                    </svg>
                 </div>
                 <div class="receipt-sawtooth-bottom"></div>
 
@@ -538,8 +568,10 @@
         </div>
     </div>
 
-    <!-- 배경 패턴에 묻힌 관리자 트리거 -->
-    <button type="button" onclick="handleHiddenAdminTrigger()" aria-hidden="true" tabindex="-1" class="stealth-admin-dot">·</button>
+    <div class="footer-meta-row">
+        <span>AI로 제작됨</span>
+        <button type="button" onclick="handleHiddenAdminTrigger()" aria-hidden="true" tabindex="-1" class="stealth-admin-dot">·</button>
+    </div>
 
     <!-- 숨겨진 관리자 로그인 모달 -->
     <div id="adminLoginModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
@@ -700,6 +732,11 @@
             const egg = EASTER_EGGS[key];
             if (!egg) return;
             playSfx('win');
+
+            if (typeof window.markEasterEggFound === 'function') {
+                window.markEasterEggFound(key);
+            }
+
             document.getElementById('easterEggTag').textContent = egg.tag;
             document.getElementById('easterEggTitle').textContent = egg.title;
             document.getElementById('easterEggBody').textContent = egg.body;
@@ -817,6 +854,7 @@
         const ADMIN_PASSCODE = "0312";
         const COMMENT_PREVIEW_LENGTH = 52;
         const COMMENT_MAX_LENGTH = 300;
+        const REQUIRED_EASTER_EGG_KEYS = ['star', 'price', 'hat'];
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -856,6 +894,7 @@
             inventory: {},
             drawHistory: [],
             myCommentIds: [],
+            foundEasterEggs: [],
             isAdmin: false
         };
 
@@ -864,8 +903,21 @@
         let hiddenTriggerCount = 0;
         let hiddenTriggerTimer = null;
 
+        function hasFoundAllEasterEggs() {
+            if (!Array.isArray(state.foundEasterEggs)) return false;
+            return REQUIRED_EASTER_EGG_KEYS.every(k => state.foundEasterEggs.includes(k));
+        }
+
+        window.markEasterEggFound = function(key) {
+            if (!Array.isArray(state.foundEasterEggs)) state.foundEasterEggs = [];
+            if (!state.foundEasterEggs.includes(key)) {
+                state.foundEasterEggs.push(key);
+                saveApp();
+            }
+        }
+
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v47');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v48');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -873,6 +925,7 @@
                 } catch (e) {}
             }
             if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
+            if (!Array.isArray(state.foundEasterEggs)) state.foundEasterEggs = [];
             clearChuteCapsule();
             renderUI();
 
@@ -889,7 +942,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v47', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v48', JSON.stringify(state));
             renderUI();
         }
 
@@ -924,6 +977,12 @@
             const dateEl = document.getElementById('receiptDate');
             const orderEl = document.getElementById('receiptOrderNo');
             const barcodeTextEl = document.getElementById('receiptBarcodeText');
+            const pawEl = document.getElementById('receiptBearPaw');
+
+            if (pawEl) {
+                if (hasFoundAllEasterEggs()) pawEl.classList.remove('hidden');
+                else pawEl.classList.add('hidden');
+            }
 
             if (!summaryEl || !historyEl || !totalEl) return;
 
@@ -1011,12 +1070,44 @@
             }
         }
 
+        function drawBearPawOnCanvas(ctx, centerX, centerY, size = 24) {
+            ctx.save();
+            const s = size / 32;
+            ctx.translate(centerX - size / 2, centerY - size / 2);
+            ctx.scale(s, s);
+            ctx.fillStyle = '#2c2a29';
+
+            const toes = [
+                { cx: 8.5, cy: 9.5, r: 3.1 },
+                { cx: 14.2, cy: 6.8, r: 3.3 },
+                { cx: 20.2, cy: 7.2, r: 3.2 },
+                { cx: 25.2, cy: 11.2, r: 2.8 }
+            ];
+            toes.forEach(t => {
+                ctx.beginPath();
+                ctx.arc(t.cx, t.cy, t.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.beginPath();
+            ctx.moveTo(16.2, 13.5);
+            ctx.bezierCurveTo(11.3, 13.5, 8.2, 17.1, 8.8, 21.8);
+            ctx.bezierCurveTo(9.3, 25.4, 12.2, 26.8, 16.2, 26.8);
+            ctx.bezierCurveTo(20.2, 26.8, 23.2, 25.3, 23.7, 21.6);
+            ctx.bezierCurveTo(24.3, 17.0, 21.1, 13.5, 16.2, 13.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
         window.downloadReceiptPng = function() {
             playSfx('win');
             const history = Array.isArray(state.drawHistory) ? state.drawHistory : [];
             const dateText = document.getElementById('receiptDate')?.textContent || formatReceiptDateTime();
             const orderText = document.getElementById('receiptOrderNo')?.textContent || '#TAN-0000';
             const totalText = `${history.length}개`;
+            const showBearPaw = hasFoundAllEasterEggs();
 
             const countsMap = new Map();
             history.forEach(item => {
@@ -1052,18 +1143,15 @@
             const ctx = canvas.getContext('2d');
             ctx.scale(2, 2);
 
-            // 외곽 배경 (#960a06) - 상하좌우 동일 여백(bgPad)
             ctx.fillStyle = '#960a06';
             ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
             const paperLeft = bgPad;
             const paperTop = bgPad;
 
-            // 영수증 용지 배경 (#FAF7F2)
             ctx.fillStyle = '#FAF7F2';
             ctx.fillRect(paperLeft, paperTop + sawtoothH, paperWidth, bodyHeight);
 
-            // 위쪽 톱니
             ctx.fillStyle = '#FAF7F2';
             const toothW = 14;
             for (let x = paperLeft; x < paperLeft + paperWidth; x += toothW) {
@@ -1076,7 +1164,6 @@
                 ctx.fill();
             }
 
-            // 아래쪽 톱니
             const paperBottom = paperTop + sawtoothH + bodyHeight;
             for (let x = paperLeft; x < paperLeft + paperWidth; x += toothW) {
                 const w = Math.min(toothW, paperLeft + paperWidth - x);
@@ -1229,6 +1316,10 @@
             y += 16;
             ctx.font = '11px Pretendard, sans-serif';
             ctx.fillText('탄님의 생일을 축하해 주셔서 고마워요!', centerX, y);
+
+            if (showBearPaw) {
+                drawBearPawOnCanvas(ctx, contentRight - 10, paperBottom - 16, 24);
+            }
 
             try {
                 const dataUrl = canvas.toDataURL('image/png');
