@@ -55,6 +55,14 @@
             position: relative;
         }
 
+        .protected-asset {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+            pointer-events: none;
+        }
+
         .scrapbook-card {
             background-color: #F7F3EC;
             border: 2px solid #D8C5B2;
@@ -74,16 +82,15 @@
             width: 100%;
             height: auto;
             display: block;
-            user-select: none;
         }
 
-        /* Main 1.png 내 접힌 영수증 영역 (이스터에그 #1) */
+        /* Main 1.png 내 접힌 바코드 영수증 영역 (이스터에그 #1) */
         .main-receipt-hotspot {
             position: absolute;
-            right: 4%;
-            top: 24%;
-            width: 24%;
-            height: 44%;
+            right: 3%;
+            top: 44%;
+            width: 22%;
+            height: 34%;
             cursor: pointer;
             background: transparent;
             border: none;
@@ -111,7 +118,6 @@
             width: auto;
             max-width: none;
             display: block;
-            pointer-events: none;
         }
 
         .chef-hat-hotspot {
@@ -429,7 +435,7 @@
         <!-- 상단 디자인 (Main 1.png) + 이스터에그 1 (접힌 영수증) -->
         <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0 mb-1.5">
             <div class="top-design-wrap">
-                <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
+                <img src="Main 1.png" alt="Happy Tan Day Header Design" draggable="false" class="design-top-img protected-asset">
                 <button type="button" onclick="openEasterEgg('star')" aria-label="숨겨진 메모 1" title="?" class="main-receipt-hotspot"></button>
             </div>
         </header>
@@ -458,7 +464,7 @@
                 <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
                     <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
                         <!-- 뽑기 머신 포스터 -->
-                        <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block select-none">
+                        <img src="Gacha Page.png" alt="Gacha Display Poster" draggable="false" class="w-full h-full object-cover block protected-asset">
 
                         <!-- 이스터에그 2: 122¥ -->
                         <button type="button" onclick="openEasterEgg('price')" aria-label="숨겨진 메모 2" title="?" class="poster-hotspot price-hotspot"></button>
@@ -485,7 +491,7 @@
 
             <!-- 캡슐통 위로 요리사 모자가 올라오도록 배치 (Main 2.png) + 이스터에그 3 -->
             <div class="bottom-badge-wrap">
-                <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
+                <img src="Main 2.png" alt="Tan Birthday Badge" draggable="false" class="design-bottom-badge-img protected-asset">
                 <button type="button" onclick="openEasterEgg('hat')" aria-label="숨겨진 메모 3" title="?" class="chef-hat-hotspot"></button>
             </div>
         </div>
@@ -721,6 +727,17 @@
 
     <!-- AUDIO SYNTHESIZER & EASTER EGGS -->
     <script>
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target && e.target.closest && e.target.closest('.protected-asset')) {
+                e.preventDefault();
+            }
+        });
+        document.addEventListener('dragstart', function(e) {
+            if (e.target && e.target.closest && e.target.closest('.protected-asset')) {
+                e.preventDefault();
+            }
+        });
+
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSfx(type) {
             if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -766,12 +783,12 @@
             star: {
                 tag: 'EASTER EGG #1',
                 title: '영수증 메모',
-                body: '캐릭터들의 가격은 해당 캐릭터의 출시일 입니다.'
+                body: '캐릭터들의 가격은 해당 캐릭터의 출시일입니다.'
             },
             price: {
                 tag: 'EASTER EGG #2',
                 title: '122¥ 비밀 메모',
-                body: '랜덤 가탸 형태의 사이트를 제작하게 된 계기는 탄님이 랜덤 가챠가 취미이기 때문입니다.'
+                body: '랜덤 가챠 형태의 사이트를 제작하게 된 계기는 탄님이 랜덤 가챠가 취미이기 때문입니다.'
             },
             hat: {
                 tag: 'EASTER EGG #3',
@@ -785,14 +802,21 @@
             if (!egg) return;
             playSfx('win');
 
+            let justCompletedAll = false;
             if (typeof window.markEasterEggFound === 'function') {
-                window.markEasterEggFound(key);
+                justCompletedAll = Boolean(window.markEasterEggFound(key));
             }
 
             document.getElementById('easterEggTag').textContent = egg.tag;
             document.getElementById('easterEggTitle').textContent = egg.title;
             document.getElementById('easterEggBody').textContent = egg.body;
             document.getElementById('easterEggModal').classList.remove('hidden');
+
+            if (justCompletedAll) {
+                setTimeout(() => {
+                    alert('영수증에 누군가 왔다 간 것 같아요!');
+                }, 120);
+            }
         }
 
         window.closeEasterEggModal = function() {
@@ -961,11 +985,14 @@
         }
 
         window.markEasterEggFound = function(key) {
+            const hadAllBefore = hasFoundAllEasterEggs();
             if (!Array.isArray(state.foundEasterEggs)) state.foundEasterEggs = [];
             if (!state.foundEasterEggs.includes(key)) {
                 state.foundEasterEggs.push(key);
                 saveApp();
             }
+            const hasAllAfter = hasFoundAllEasterEggs();
+            return !hadAllBefore && hasAllAfter;
         }
 
         window.initApp = function() {
