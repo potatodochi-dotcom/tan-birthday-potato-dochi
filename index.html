@@ -79,17 +79,34 @@
             margin-bottom: 10px;
         }
 
-        .design-bottom-badge-img {
-            height: 82px;
-            width: auto;
-            max-width: none;
-            display: block;
+        .bottom-badge-wrap {
             position: absolute;
             left: -24px;
             bottom: 8px;
             z-index: 25;
             user-select: none;
+        }
+
+        .design-bottom-badge-img {
+            height: 82px;
+            width: auto;
+            max-width: none;
+            display: block;
             pointer-events: none;
+        }
+
+        .chef-hat-hotspot {
+            position: absolute;
+            left: 14px;
+            top: 2px;
+            width: 46px;
+            height: 44px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            z-index: 30;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .sketch-gacha-body {
@@ -106,6 +123,33 @@
             border: 2px solid #2C2A29;
             border-radius: 0;
             aspect-ratio: 2 / 1;
+            position: relative;
+        }
+
+        .poster-hotspot {
+            position: absolute;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            z-index: 20;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ¥ 아래 빨간 별 영역 */
+        .star-hotspot {
+            left: 43%;
+            top: 48%;
+            width: 8%;
+            height: 20%;
+        }
+
+        /* 122¥ 영역 */
+        .price-hotspot {
+            left: 34.5%;
+            top: 59%;
+            width: 15.5%;
+            height: 22%;
         }
 
         .receipt-printer-shell {
@@ -270,6 +314,32 @@
         </div>
     </div>
 
+    <!-- 이스터 에그 메모 탭 모달 -->
+    <div id="easterEggModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="handleEasterEggBackdrop(event)">
+        <div class="w-full max-w-xs bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+            <div class="w-full bg-themeRed px-4 py-2.5 border-b-2 border-[#2C2A29] flex items-center justify-between">
+                <div class="flex items-center gap-1.5 text-white">
+                    <i class="fa-solid fa-note-sticky text-xs"></i>
+                    <span id="easterEggTag" class="text-[11px] font-black tracking-wide">EASTER EGG MEMO</span>
+                </div>
+                <button type="button" onclick="closeEasterEggModal()" class="w-6 h-6 rounded-full bg-[#F7F3EC] text-[#2C2A29] border border-[#2C2A29] flex items-center justify-center text-xs font-black hover:bg-[#EFE8DC]">
+                    ×
+                </button>
+            </div>
+
+            <div class="p-4 flex flex-col items-center text-center">
+                <h3 id="easterEggTitle" class="text-sm font-black text-stone-800 mb-2.5">숨겨진 메모</h3>
+                <div class="w-full bg-[#FAF7F2] border-2 border-dashed border-[#D8C5B2] rounded-2xl p-3.5 text-xs text-stone-700 leading-relaxed mb-4">
+                    <p id="easterEggBody" class="whitespace-pre-line font-medium"></p>
+                </div>
+                <button type="button" onclick="closeEasterEggModal()" 
+                    class="w-full py-2 bg-themeRed hover:bg-[#7A0401] text-white font-black text-xs rounded-xl shadow border-b-2 border-[#630300] transition-all">
+                    메모 닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="scrapbook-card rounded-[28px] p-3 flex flex-col items-center my-auto relative">
         
         <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-0.5">● 관리자 모드</span>
@@ -303,7 +373,13 @@
                 <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
                     <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
                         <!-- 뽑기 머신 포스터 -->
-                        <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block">
+                        <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block select-none">
+
+                        <!-- 이스터에그 1: ¥ 밑 빨간 별 -->
+                        <button type="button" onclick="openEasterEgg('star')" aria-label="숨겨진 메모 1" title="?" class="poster-hotspot star-hotspot"></button>
+
+                        <!-- 이스터에그 2: 122¥ -->
+                        <button type="button" onclick="openEasterEgg('price')" aria-label="숨겨진 메모 2" title="?" class="poster-hotspot price-hotspot"></button>
                     </div>
                 </div>
 
@@ -325,8 +401,11 @@
                 <div class="w-full h-2.5 bg-themeRed border-t-2 border-[#2C2A29]"></div>
             </div>
 
-            <!-- 캡슐통 위로 요리사 모자가 올라오도록 배치 (Main 2.png) -->
-            <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
+            <!-- 캡슐통 위로 요리사 모자가 올라오도록 배치 (Main 2.png) + 이스터에그 3 -->
+            <div class="bottom-badge-wrap">
+                <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
+                <button type="button" onclick="openEasterEgg('hat')" aria-label="숨겨진 메모 3" title="?" class="chef-hat-hotspot"></button>
+            </div>
         </div>
 
         <!-- 1회 뽑기 버튼 -->
@@ -544,7 +623,7 @@
         </div>
     </div>
 
-    <!-- AUDIO SYNTHESIZER -->
+    <!-- AUDIO SYNTHESIZER & EASTER EGGS -->
     <script>
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSfx(type) {
@@ -584,6 +663,45 @@
                     noteOsc.start(now + idx * 0.08);
                     noteOsc.stop(now + idx * 0.08 + 0.25);
                 });
+            }
+        }
+
+        const EASTER_EGGS = {
+            star: {
+                tag: 'EASTER EGG #1',
+                title: '숨겨진 별 메모',
+                body: '캐릭터들의 가격은 해당 캐릭터의 출시일 입니다.'
+            },
+            price: {
+                tag: 'EASTER EGG #2',
+                title: '122¥ 비밀 메모',
+                body: '랜덤 가탸 형태의 사이트를 제작하게 된 계기는 탄님이 랜덤 가챠가 취미이기 때문입니다.'
+            },
+            hat: {
+                tag: 'EASTER EGG #3',
+                title: '요리사 모자 메모',
+                body: '100명이 넘는 탄님네 캐릭터 중 한정된 인원으로 추린 과정에서 탐넘 분들의 최애를 알아내 우선순위로 두는 형태로 추렸습니다.'
+            }
+        };
+
+        window.openEasterEgg = function(key) {
+            const egg = EASTER_EGGS[key];
+            if (!egg) return;
+            playSfx('win');
+            document.getElementById('easterEggTag').textContent = egg.tag;
+            document.getElementById('easterEggTitle').textContent = egg.title;
+            document.getElementById('easterEggBody').textContent = egg.body;
+            document.getElementById('easterEggModal').classList.remove('hidden');
+        }
+
+        window.closeEasterEggModal = function() {
+            playSfx('click');
+            document.getElementById('easterEggModal').classList.add('hidden');
+        }
+
+        window.handleEasterEggBackdrop = function(event) {
+            if (event.target && event.target.id === 'easterEggModal') {
+                closeEasterEggModal();
             }
         }
 
@@ -709,7 +827,7 @@
             { id: 'char_12', grade: 'R', name: '정의연', msg: '의연 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('의연', '#FFF3E0') },
             { id: 'char_13', grade: 'R', name: '남수길', msg: '수길 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('수길', '#FBE9E7') },
             { id: 'char_14', grade: 'R', name: '전희완', msg: '희완 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('희완', '#EFEBE9') },
-            { id: 'char_15', grade: 'R', name: '병길용', msg: '길용 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('길용', '#FAFAFA') },
+            { id: 'char_15', grade: 'R', name: '방길용', msg: '길용 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('길용', '#FAFAFA') },
             { id: 'char_16', grade: 'R', name: '정덕협', msg: '덕협 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('덕협', '#F5F5F5') },
             { id: 'char_17', grade: 'R', name: '김재후', msg: '재후 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('재후', '#ECEFF1') },
             { id: 'char_18', grade: 'R', name: '김예후', msg: '예후 캐릭터 SD!', weight: 5.19, badgeColor: 'bg-amber-600', svg: getAvatarSvg('예후', '#EFEBE9') },
@@ -735,7 +853,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v45');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v46');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -759,7 +877,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v45', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v46', JSON.stringify(state));
             renderUI();
         }
 
@@ -897,7 +1015,11 @@
             const summaryRows = Array.from(countsMap.entries());
             const logRows = history.map((item, idx) => `${String(idx + 1).padStart(2, '0')}. [${item.grade}] ${item.name}`);
 
-            const width = 440;
+            const canvasWidth = 520;
+            const paperMarginX = 48;
+            const paperWidth = canvasWidth - paperMarginX * 2;
+            const paperLeft = paperMarginX;
+
             const asciiLines = [
                 '⌒―⌒ 💭',
                 '( ･(ｪ)･)',
@@ -905,60 +1027,80 @@
                 '人＿__つ_つ'
             ];
 
-            const baseHeight = 360;
-            const summaryHeight = Math.max(36, summaryRows.length * 24 + 28);
-            const logHeight = Math.max(36, logRows.length * 20 + 28);
-            const height = baseHeight + summaryHeight + logHeight;
+            const summaryBlockH = Math.max(40, summaryRows.length * 24 + 28);
+            const logBlockH = Math.max(40, logRows.length * 20 + 28);
+            const paperInnerH = 335 + summaryBlockH + logBlockH;
+            const sawtoothH = 10;
+            const paperTop = 44;
+            const paperHeight = paperTop + paperInnerH + sawtoothH;
+            const canvasHeight = paperHeight + 44;
 
             const canvas = document.createElement('canvas');
-            canvas.width = width * 2;
-            canvas.height = height * 2;
+            canvas.width = canvasWidth * 2;
+            canvas.height = canvasHeight * 2;
             const ctx = canvas.getContext('2d');
             ctx.scale(2, 2);
 
+            // 외곽 배경 (#960a06)
+            ctx.fillStyle = '#960a06';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            // 영수증 용지 배경 (#FAF7F2)
             ctx.fillStyle = '#FAF7F2';
-            ctx.fillRect(0, 0, width, height);
+            ctx.fillRect(paperLeft, paperTop + sawtoothH, paperWidth, paperHeight - sawtoothH * 2);
 
-            ctx.fillStyle = '#EFE8DC';
-            for (let x = 0; x < width; x += 16) {
+            // 위쪽 톱니 (#960a06 배경 위 #FAF7F2 톱니)
+            ctx.fillStyle = '#FAF7F2';
+            const toothW = 14;
+            for (let x = paperLeft; x < paperLeft + paperWidth; x += toothW) {
+                const w = Math.min(toothW, paperLeft + paperWidth - x);
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x + 8, 8);
-                ctx.lineTo(x + 16, 0);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.moveTo(x, height);
-                ctx.lineTo(x + 8, height - 8);
-                ctx.lineTo(x + 16, height);
+                ctx.moveTo(x, paperTop + sawtoothH);
+                ctx.lineTo(x + w / 2, paperTop);
+                ctx.lineTo(x + w, paperTop + sawtoothH);
                 ctx.closePath();
                 ctx.fill();
             }
 
-            let y = 28;
+            // 아래쪽 톱니
+            const paperBottom = paperTop + paperHeight - sawtoothH;
+            for (let x = paperLeft; x < paperLeft + paperWidth; x += toothW) {
+                const w = Math.min(toothW, paperLeft + paperWidth - x);
+                ctx.beginPath();
+                ctx.moveTo(x, paperBottom);
+                ctx.lineTo(x + w / 2, paperBottom + sawtoothH);
+                ctx.lineTo(x + w, paperBottom);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            const centerX = canvasWidth / 2;
+            const contentLeft = paperLeft + 24;
+            const contentRight = paperLeft + paperWidth - 24;
+
+            let y = paperTop + sawtoothH + 22;
             ctx.fillStyle = '#2C2A29';
             ctx.textAlign = 'center';
             ctx.font = '13px monospace';
             asciiLines.forEach(line => {
-                ctx.fillText(line, width / 2, y);
+                ctx.fillText(line, centerX, y);
                 y += 17;
             });
 
             y += 8;
             ctx.font = 'bold 16px Pretendard, sans-serif';
-            ctx.fillText('TAN CAPSULE PICK', width / 2, y);
+            ctx.fillText('TAN CAPSULE PICK', centerX, y);
             y += 18;
-            ctx.fillStyle = '#940501';
+            ctx.fillStyle = '#960a06';
             ctx.font = 'bold 12px Pretendard, sans-serif';
-            ctx.fillText('★ HAPPY BIRTHDAY TAN ★', width / 2, y);
+            ctx.fillText('★ HAPPY BIRTHDAY TAN ★', centerX, y);
 
             y += 18;
             ctx.setLineDash([4, 4]);
             ctx.strokeStyle = '#8C7A6B';
             ctx.beginPath();
-            ctx.moveTo(24, y);
-            ctx.lineTo(width - 24, y);
+            ctx.moveTo(contentLeft, y);
+            ctx.lineTo(contentRight, y);
             ctx.stroke();
             ctx.setLineDash([]);
 
@@ -966,15 +1108,15 @@
             ctx.fillStyle = '#57534E';
             ctx.font = '11px monospace';
             ctx.textAlign = 'left';
-            ctx.fillText(`DATE: ${dateText}`, 24, y);
+            ctx.fillText(`DATE: ${dateText}`, contentLeft, y);
             ctx.textAlign = 'right';
-            ctx.fillText(`NO. ${orderText}`, width - 24, y);
+            ctx.fillText(`NO. ${orderText}`, contentRight, y);
 
             y += 14;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
-            ctx.moveTo(24, y);
-            ctx.lineTo(width - 24, y);
+            ctx.moveTo(contentLeft, y);
+            ctx.lineTo(contentRight, y);
             ctx.stroke();
             ctx.setLineDash([]);
 
@@ -982,9 +1124,9 @@
             ctx.fillStyle = '#78716C';
             ctx.font = 'bold 11px monospace';
             ctx.textAlign = 'left';
-            ctx.fillText('CHARACTER (COUNT)', 24, y);
+            ctx.fillText('CHARACTER (COUNT)', contentLeft, y);
             ctx.textAlign = 'right';
-            ctx.fillText('QTY', width - 24, y);
+            ctx.fillText('QTY', contentRight, y);
 
             y += 18;
             ctx.fillStyle = '#2C2A29';
@@ -992,16 +1134,16 @@
             if (summaryRows.length === 0) {
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#78716C';
-                ctx.fillText('아직 뽑은 캐릭터가 없습니다.', width / 2, y);
+                ctx.fillText('아직 뽑은 캐릭터가 없습니다.', centerX, y);
                 y += 22;
             } else {
                 summaryRows.forEach(([label, qty]) => {
                     ctx.textAlign = 'left';
                     ctx.fillStyle = '#2C2A29';
-                    ctx.fillText(label, 24, y);
+                    ctx.fillText(label, contentLeft, y);
                     ctx.textAlign = 'right';
                     ctx.font = 'bold 12px Pretendard, sans-serif';
-                    ctx.fillText(`${qty}개`, width - 24, y);
+                    ctx.fillText(`${qty}개`, contentRight, y);
                     ctx.font = '12px Pretendard, sans-serif';
                     y += 22;
                 });
@@ -1010,8 +1152,8 @@
             y += 4;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
-            ctx.moveTo(24, y);
-            ctx.lineTo(width - 24, y);
+            ctx.moveTo(contentLeft, y);
+            ctx.lineTo(contentRight, y);
             ctx.stroke();
             ctx.setLineDash([]);
 
@@ -1019,20 +1161,20 @@
             ctx.fillStyle = '#78716C';
             ctx.font = 'bold 11px monospace';
             ctx.textAlign = 'left';
-            ctx.fillText('DRAWN LOG (뽑은 순서)', 24, y);
+            ctx.fillText('DRAWN LOG (뽑은 순서)', contentLeft, y);
 
             y += 18;
             ctx.font = '11px Pretendard, sans-serif';
             if (logRows.length === 0) {
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#A8A29E';
-                ctx.fillText('캡슐을 뽑으면 영수증에 기록됩니다.', width / 2, y);
+                ctx.fillText('캡슐을 뽑으면 영수증에 기록됩니다.', centerX, y);
                 y += 20;
             } else {
                 logRows.forEach(entry => {
                     ctx.textAlign = 'left';
                     ctx.fillStyle = '#44403C';
-                    ctx.fillText(entry, 24, y);
+                    ctx.fillText(entry, contentLeft, y);
                     y += 19;
                 });
             }
@@ -1041,24 +1183,24 @@
             ctx.strokeStyle = '#2C2A29';
             ctx.setLineDash([]);
             ctx.beginPath();
-            ctx.moveTo(24, y);
-            ctx.lineTo(width - 24, y);
+            ctx.moveTo(contentLeft, y);
+            ctx.lineTo(contentRight, y);
             ctx.stroke();
 
             y += 22;
             ctx.fillStyle = '#2C2A29';
             ctx.font = 'bold 13px monospace';
             ctx.textAlign = 'left';
-            ctx.fillText('TOTAL DRAWN', 24, y);
-            ctx.fillStyle = '#940501';
+            ctx.fillText('TOTAL DRAWN', contentLeft, y);
+            ctx.fillStyle = '#960a06';
             ctx.font = 'bold 16px Pretendard, sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(totalText, width - 24, y);
+            ctx.fillText(totalText, contentRight, y);
 
             y += 18;
             ctx.fillStyle = '#2C2A29';
             const barWidths = [2, 4, 2, 6, 2, 3, 5, 2, 4, 2, 6, 3, 2, 4, 5, 2, 3, 2, 5, 2, 4, 2, 3];
-            let bx = 80;
+            let bx = centerX - 95;
             barWidths.forEach((bw, idx) => {
                 ctx.fillRect(bx, y, bw, 24);
                 bx += bw + (idx % 2 === 0 ? 3 : 5);
@@ -1068,11 +1210,11 @@
             ctx.fillStyle = '#78716C';
             ctx.font = '10px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(`0122-TAN-${String(history.length).padStart(4, '0')}`, width / 2, y);
+            ctx.fillText(`0122-TAN-${String(history.length).padStart(4, '0')}`, centerX, y);
 
             y += 16;
             ctx.font = '11px Pretendard, sans-serif';
-            ctx.fillText('탄님의 생일을 축하해 주셔서 고마워요!', width / 2, y);
+            ctx.fillText('탄님의 생일을 축하해 주셔서 고마워요!', centerX, y);
 
             try {
                 const dataUrl = canvas.toDataURL('image/png');
