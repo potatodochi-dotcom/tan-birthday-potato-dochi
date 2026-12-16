@@ -97,7 +97,7 @@
         .sketch-poster {
             background-color: #940501;
             border: 2px solid #2C2A29;
-            border-radius: 12px;
+            border-radius: 0;
             aspect-ratio: 2 / 1;
         }
 
@@ -295,7 +295,7 @@
             <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
                 <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
                     <!-- 뽑기 머신 포스터 -->
-                    <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-contain block">
+                    <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block">
                 </div>
             </div>
 
@@ -728,7 +728,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v43');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v44');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -752,7 +752,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v43', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v44', JSON.stringify(state));
             renderUI();
         }
 
