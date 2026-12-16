@@ -65,12 +65,32 @@
             max-width: 440px;
         }
 
+        .top-design-wrap {
+            position: relative;
+            width: 100%;
+        }
+
         .design-top-img {
             width: 100%;
             height: auto;
             display: block;
             user-select: none;
             pointer-events: none;
+        }
+
+        /* Main 1.png의 DAY 우측 아래 붉은 별 영역 */
+        .main-star-hotspot {
+            position: absolute;
+            left: 74%;
+            top: 66%;
+            width: 13%;
+            height: 24%;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            z-index: 20;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .gacha-stage {
@@ -134,14 +154,6 @@
             padding: 0;
             z-index: 20;
             -webkit-tap-highlight-color: transparent;
-        }
-
-        /* ¥ 아래 빨간 별 영역 */
-        .star-hotspot {
-            left: 43%;
-            top: 48%;
-            width: 8%;
-            height: 20%;
         }
 
         /* 122¥ 영역 */
@@ -344,9 +356,12 @@
         
         <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-0.5">● 관리자 모드</span>
 
-        <!-- 상단 디자인 (Main 1.png) -->
+        <!-- 상단 디자인 (Main 1.png) + 이스터에그 1 (Y 밑 빨간 별) -->
         <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0 mb-1.5">
-            <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
+            <div class="top-design-wrap">
+                <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
+                <button type="button" onclick="openEasterEgg('star')" aria-label="숨겨진 메모 1" title="?" class="main-star-hotspot"></button>
+            </div>
         </header>
 
         <!-- TICKET COUNTER -->
@@ -374,9 +389,6 @@
                     <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
                         <!-- 뽑기 머신 포스터 -->
                         <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block select-none">
-
-                        <!-- 이스터에그 1: ¥ 밑 빨간 별 -->
-                        <button type="button" onclick="openEasterEgg('star')" aria-label="숨겨진 메모 1" title="?" class="poster-hotspot star-hotspot"></button>
 
                         <!-- 이스터에그 2: 122¥ -->
                         <button type="button" onclick="openEasterEgg('price')" aria-label="숨겨진 메모 2" title="?" class="poster-hotspot price-hotspot"></button>
@@ -853,7 +865,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v46');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v47');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -877,7 +889,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v46', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v47', JSON.stringify(state));
             renderUI();
         }
 
@@ -1015,10 +1027,9 @@
             const summaryRows = Array.from(countsMap.entries());
             const logRows = history.map((item, idx) => `${String(idx + 1).padStart(2, '0')}. [${item.grade}] ${item.name}`);
 
-            const canvasWidth = 520;
-            const paperMarginX = 48;
-            const paperWidth = canvasWidth - paperMarginX * 2;
-            const paperLeft = paperMarginX;
+            const bgPad = 48;
+            const paperWidth = 424;
+            const sawtoothH = 10;
 
             const asciiLines = [
                 '⌒―⌒ 💭',
@@ -1029,11 +1040,11 @@
 
             const summaryBlockH = Math.max(40, summaryRows.length * 24 + 28);
             const logBlockH = Math.max(40, logRows.length * 20 + 28);
-            const paperInnerH = 335 + summaryBlockH + logBlockH;
-            const sawtoothH = 10;
-            const paperTop = 44;
-            const paperHeight = paperTop + paperInnerH + sawtoothH;
-            const canvasHeight = paperHeight + 44;
+            const bodyHeight = 335 + summaryBlockH + logBlockH;
+            const paperHeight = sawtoothH + bodyHeight + sawtoothH;
+
+            const canvasWidth = bgPad + paperWidth + bgPad;
+            const canvasHeight = bgPad + paperHeight + bgPad;
 
             const canvas = document.createElement('canvas');
             canvas.width = canvasWidth * 2;
@@ -1041,15 +1052,18 @@
             const ctx = canvas.getContext('2d');
             ctx.scale(2, 2);
 
-            // 외곽 배경 (#960a06)
+            // 외곽 배경 (#960a06) - 상하좌우 동일 여백(bgPad)
             ctx.fillStyle = '#960a06';
             ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
+            const paperLeft = bgPad;
+            const paperTop = bgPad;
+
             // 영수증 용지 배경 (#FAF7F2)
             ctx.fillStyle = '#FAF7F2';
-            ctx.fillRect(paperLeft, paperTop + sawtoothH, paperWidth, paperHeight - sawtoothH * 2);
+            ctx.fillRect(paperLeft, paperTop + sawtoothH, paperWidth, bodyHeight);
 
-            // 위쪽 톱니 (#960a06 배경 위 #FAF7F2 톱니)
+            // 위쪽 톱니
             ctx.fillStyle = '#FAF7F2';
             const toothW = 14;
             for (let x = paperLeft; x < paperLeft + paperWidth; x += toothW) {
@@ -1063,7 +1077,7 @@
             }
 
             // 아래쪽 톱니
-            const paperBottom = paperTop + paperHeight - sawtoothH;
+            const paperBottom = paperTop + sawtoothH + bodyHeight;
             for (let x = paperLeft; x < paperLeft + paperWidth; x += toothW) {
                 const w = Math.min(toothW, paperLeft + paperWidth - x);
                 ctx.beginPath();
