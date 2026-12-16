@@ -267,17 +267,17 @@
         }
 
         .stealth-admin-dot {
-            width: 14px;
-            height: 14px;
+            width: 24px;
+            height: 20px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 9px;
+            font-size: 11px;
             line-height: 1;
-            color: rgba(216, 197, 178, 0.45);
+            color: rgba(120, 113, 108, 0.55);
             background: transparent;
             border: none;
-            cursor: default;
+            cursor: pointer;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
@@ -576,7 +576,7 @@
 
     <div class="footer-meta-row">
         <span>AI로 제작됨</span>
-        <button type="button" onclick="handleHiddenAdminTrigger()" aria-hidden="true" tabindex="-1" class="stealth-admin-dot">·</button>
+        <button type="button" onclick="handleHiddenAdminTrigger()" aria-label="관리자 진입점" class="stealth-admin-dot">·</button>
     </div>
 
     <!-- 숨겨진 관리자 로그인 모달 -->
@@ -645,6 +645,7 @@
             <h3 class="text-sm font-black text-stone-800 mb-2.5">이미지 저장 안내</h3>
 
             <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-2xl p-3 text-left space-y-1.5 text-[11px] text-stone-700 leading-relaxed mb-3">
+                <p class="font-bold text-themeRed">• 본 일러스트는 AI가 아닌 인간 작가가 직접 그린 작업물입니다.</p>
                 <p>• <strong>상업적 이용, 2차 가공 및 무단 재배포</strong>는 불가능합니다.</p>
                 <p>• <strong>개인 소장 및 비영리 5인 이하 소량 나눔 목적의 굿즈 제작</strong>은 가능하며, 개인 SNS 업로드 시 별도 출처 표기 없이 올리실 수 있습니다.</p>
                 <p>• 단, SNS 업로드 시 <strong>본인이 제작한 것처럼 표기하는 자작 발언은 금지</strong>됩니다.</p>
@@ -686,46 +687,58 @@
             }
         });
 
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let audioCtx = null;
         function playSfx(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
 
-            if (type === 'click') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(350, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.08);
-            } else if (type === 'turn') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 0.25);
-                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.25);
-            } else if (type === 'win') {
-                const now = audioCtx.currentTime;
-                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-                    const noteOsc = audioCtx.createOscillator();
-                    const noteGain = audioCtx.createGain();
-                    noteOsc.connect(noteGain);
-                    noteGain.connect(audioCtx.destination);
-                    noteOsc.type = 'sine';
-                    noteOsc.frequency.setValueAtTime(freq, now + idx * 0.08);
-                    noteGain.gain.setValueAtTime(0.12, now + idx * 0.08);
-                    noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
-                    noteOsc.start(now + idx * 0.08);
-                    noteOsc.stop(now + idx * 0.08 + 0.25);
-                });
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'turn') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'win') {
+                    const now = audioCtx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+                        noteOsc.type = 'sine';
+                        noteOsc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        noteGain.gain.setValueAtTime(0.12, now + idx * 0.08);
+                        noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+                        noteOsc.start(now + idx * 0.08);
+                        noteOsc.stop(now + idx * 0.08 + 0.25);
+                    });
+                }
+            } catch (err) {
+                // 오디오 차단 환경 무시
             }
         }
+        window.playSfx = playSfx;
 
         const EASTER_EGGS = {
             star: {
@@ -970,25 +983,32 @@
             clearChuteCapsule();
             renderUI();
 
-            const q = query(collection(db, "comments"), orderBy("createdAt", "asc"));
-            onSnapshot(q, (snapshot) => {
-                state.comments = [];
-                snapshot.forEach((docSnap) => {
-                    state.comments.push({ id: docSnap.id, ...docSnap.data() });
+            try {
+                const q = query(collection(db, "comments"), orderBy("createdAt", "asc"));
+                onSnapshot(q, (snapshot) => {
+                    state.comments = [];
+                    snapshot.forEach((docSnap) => {
+                        state.comments.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    renderComments();
+                }, (error) => {
+                    console.error("Firestore 연결 오류:", error);
                 });
-                renderComments();
-            }, (error) => {
-                console.error("Firestore 연결 오류:", error);
-            });
+            } catch (err) {
+                console.error("Firestore 초기화 오류:", err);
+            }
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v49', JSON.stringify(state));
+            try {
+                localStorage.setItem('tan_bday_scrapbook_v49', JSON.stringify(state));
+            } catch (e) {}
             renderUI();
         }
 
         window.renderUI = function() {
-            document.getElementById('ticketCount').innerText = `${state.tickets}개`;
+            const ticketEl = document.getElementById('ticketCount');
+            if (ticketEl) ticketEl.innerText = `${state.tickets}개`;
 
             const adminBar = document.getElementById('adminBar');
             if (adminBar) {
@@ -1388,7 +1408,7 @@
         window.handleHiddenAdminTrigger = function() {
             hiddenTriggerCount += 1;
             clearTimeout(hiddenTriggerTimer);
-            hiddenTriggerTimer = setTimeout(() => { hiddenTriggerCount = 0; }, 2000);
+            hiddenTriggerTimer = setTimeout(() => { hiddenTriggerCount = 0; }, 2500);
 
             if (hiddenTriggerCount >= 3) {
                 hiddenTriggerCount = 0;
@@ -1400,9 +1420,12 @@
                     }
                     return;
                 }
-                document.getElementById('adminPassInput').value = '';
-                document.getElementById('adminLoginError').classList.add('hidden');
-                document.getElementById('adminLoginModal').classList.remove('hidden');
+                const passInput = document.getElementById('adminPassInput');
+                const loginError = document.getElementById('adminLoginError');
+                const loginModal = document.getElementById('adminLoginModal');
+                if (passInput) passInput.value = '';
+                if (loginError) loginError.classList.add('hidden');
+                if (loginModal) loginModal.classList.remove('hidden');
             }
         }
 
@@ -1450,7 +1473,9 @@
 
         function renderComments() {
             const list = document.getElementById('messagesList');
-            document.getElementById('msgCount').innerText = `총 ${state.comments.length}개`;
+            const msgCountEl = document.getElementById('msgCount');
+            if (msgCountEl) msgCountEl.innerText = `총 ${state.comments.length}개`;
+            if (!list) return;
             list.innerHTML = '';
 
             state.comments.slice().reverse().forEach(c => {
@@ -1563,6 +1588,7 @@
 
         window.renderGallery = function() {
             const grid = document.getElementById('galleryGrid');
+            if (!grid) return;
             grid.innerHTML = '';
             let countCollected = 0;
 
@@ -1590,7 +1616,8 @@
                 grid.appendChild(item);
             });
 
-            document.getElementById('collectionStat').innerText = `${countCollected} / ${REWARDS.length} 수집됨`;
+            const statEl = document.getElementById('collectionStat');
+            if (statEl) statEl.innerText = `${countCollected} / ${REWARDS.length} 수집됨`;
         }
 
         window.handleCommentSubmit = async function(e) {
@@ -1625,7 +1652,11 @@
 
         let isDrawing = false;
         window.drawCapsule = function() {
-            if (isDrawing || state.tickets < 1) return;
+            if (isDrawing) return;
+            if (state.tickets < 1) {
+                alert('보유 뽑기권이 부족합니다. 축하 메시지를 남기고 뽑기권 +22를 받아보세요!');
+                return;
+            }
             isDrawing = true;
             clearChuteCapsule();
             playSfx('turn');
@@ -1634,8 +1665,8 @@
 
             const machine = document.getElementById('gachaMachine');
             const dial = document.getElementById('turnDial');
-            machine.classList.add('shake-active');
-            dial.classList.add('turn-dial');
+            if (machine) machine.classList.add('shake-active');
+            if (dial) dial.classList.add('turn-dial');
 
             const reward = pickReward();
 
@@ -1644,8 +1675,8 @@
             }, 350);
 
             setTimeout(() => {
-                machine.classList.remove('shake-active');
-                dial.classList.remove('turn-dial');
+                if (machine) machine.classList.remove('shake-active');
+                if (dial) dial.classList.remove('turn-dial');
                 isDrawing = false;
 
                 state.inventory[reward.id] = (state.inventory[reward.id] || 0) + 1;
@@ -1731,11 +1762,10 @@
             }, 200);
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+        window.initApp();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => window.initApp());
         }
-
-        window.onload = window.initApp;
     </script>
 </body>
 </html>
