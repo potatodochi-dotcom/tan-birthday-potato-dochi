@@ -73,16 +73,21 @@
             pointer-events: none;
         }
 
+        .gacha-stage {
+            position: relative;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
         .design-bottom-badge-img {
             height: 82px;
             width: auto;
             max-width: none;
             display: block;
-            margin-left: -24px;
-            margin-top: -18px;
-            margin-bottom: -2px;
-            position: relative;
-            z-index: 20;
+            position: absolute;
+            left: -24px;
+            bottom: 8px;
+            z-index: 25;
             user-select: none;
             pointer-events: none;
         }
@@ -92,6 +97,8 @@
             border: 2.5px solid #2C2A29;
             box-shadow: 4px 5px 0px rgba(44, 42, 41, 0.14);
             overflow: hidden;
+            position: relative;
+            z-index: 10;
         }
 
         .sketch-poster {
@@ -285,41 +292,41 @@
             </div>
         </div>
 
-        <!-- GACHA MACHINE -->
-        <div id="gachaMachine" class="w-full sketch-gacha-body rounded-[24px] flex flex-col items-center mb-2.5 relative">
-            <div class="w-full h-4 bg-themeRed border-b-2 border-[#2C2A29] flex items-center justify-between px-3">
-                <span class="w-7 h-1 bg-white/40 rounded-full"></span>
-                <span class="w-7 h-1 bg-white/40 rounded-full"></span>
-            </div>
-
-            <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
-                <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
-                    <!-- 뽑기 머신 포스터 -->
-                    <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block">
-                </div>
-            </div>
-
-            <div class="w-full bg-[#F7F3EC] px-2.5 py-1.5 flex items-center justify-between gap-2">
-                <!-- 하단 좌측 (Main 2.png - 그대로 유지) -->
-                <div class="shrink-0 flex items-center">
-                    <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
+        <!-- GACHA STAGE & MACHINE -->
+        <div class="gacha-stage">
+            <div id="gachaMachine" class="w-full sketch-gacha-body rounded-[24px] flex flex-col items-center relative">
+                <div class="w-full h-4 bg-themeRed border-b-2 border-[#2C2A29] flex items-center justify-between px-3">
+                    <span class="w-7 h-1 bg-white/40 rounded-full"></span>
+                    <span class="w-7 h-1 bg-white/40 rounded-full"></span>
                 </div>
 
-                <!-- 우측 다이얼 & 배출구 -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <div class="flex flex-col items-center cursor-pointer shrink-0" onclick="drawCapsule()">
-                        <div id="turnDial" class="w-11 h-11 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
-                            <div class="w-7 h-3 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
+                <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
+                    <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
+                        <!-- 뽑기 머신 포스터 -->
+                        <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block">
+                    </div>
+                </div>
+
+                <div class="w-full bg-[#F7F3EC] px-2.5 py-2 flex items-center justify-end gap-2 min-h-[58px]">
+                    <!-- 우측 다이얼 & 배출구 -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex flex-col items-center cursor-pointer shrink-0" onclick="drawCapsule()">
+                            <div id="turnDial" class="w-11 h-11 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
+                                <div class="w-7 h-3 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="w-12 h-11 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
+                            <div id="chuteExitArea" class="w-full h-full flex items-center justify-center"></div>
                         </div>
                     </div>
-
-                    <div class="w-12 h-11 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
-                        <div id="chuteExitArea" class="w-full h-full flex items-center justify-center"></div>
-                    </div>
                 </div>
+
+                <div class="w-full h-2.5 bg-themeRed border-t-2 border-[#2C2A29]"></div>
             </div>
 
-            <div class="w-full h-2.5 bg-themeRed border-t-2 border-[#2C2A29]"></div>
+            <!-- 캡슐통 위로 요리사 모자가 올라오도록 배치 (Main 2.png) -->
+            <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
         </div>
 
         <!-- 1회 뽑기 버튼 -->
@@ -728,7 +735,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v44');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v45');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -752,7 +759,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v44', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v45', JSON.stringify(state));
             renderUI();
         }
 
