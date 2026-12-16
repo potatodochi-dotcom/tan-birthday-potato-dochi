@@ -62,10 +62,10 @@
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 480px;
+            max-width: 440px;
         }
 
-        /* 상단 헤더 이미지: 시안 비율에 맞게 꽉 차고 자연스럽게 배치 */
+        /* 상단 헤더 이미지: 시안 비율에 맞춘 크기와 위치 */
         .design-top-img {
             width: 100%;
             height: auto;
@@ -74,15 +74,15 @@
             pointer-events: none;
         }
 
-        /* 캡슐 통 하단 좌측 이미지: 요리모자가 왼쪽 테두리에 걸치고 달력/아이디가 다이얼 옆으로 오도록 배치 */
+        /* 캡슐통 하단 좌측 이미지: 캡슐통이 길어지지 않도록 높이를 제한하고 왼쪽 위치 고정 */
         .design-bottom-badge-img {
-            width: 255px;
+            height: 82px;
+            width: auto;
             max-width: none;
-            height: auto;
             display: block;
-            margin-left: -34px;
-            margin-top: -10px;
-            margin-bottom: -4px;
+            margin-left: -24px;
+            margin-top: -18px;
+            margin-bottom: -2px;
             position: relative;
             z-index: 20;
             user-select: none;
@@ -98,7 +98,7 @@
         .sketch-poster {
             background-color: #F4EFE6;
             border: 2px solid #2C2A29;
-            min-height: 185px;
+            aspect-ratio: 16 / 9.2;
         }
 
         .receipt-printer-shell {
@@ -263,19 +263,19 @@
         </div>
     </div>
 
-    <div class="scrapbook-card rounded-[32px] p-3 sm:p-4 flex flex-col items-center my-auto relative">
+    <div class="scrapbook-card rounded-[28px] p-3 flex flex-col items-center my-auto relative">
         
-        <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-1">● 관리자 모드</span>
+        <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-0.5">● 관리자 모드</span>
 
         <!-- 상단 디자인 (Main 1.png) -->
-        <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0.5 mb-1.5">
+        <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0 mb-1.5">
             <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
         </header>
 
         <!-- TICKET COUNTER -->
-        <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-2xl p-2.5 shadow-2xs flex items-center justify-between mb-3">
+        <div class="w-full bg-[#F4EFE6] border border-[#D8C5B2] rounded-2xl px-3 py-2 shadow-2xs flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-[#E8A598]/30 border border-[#D8C5B2] rounded-xl flex items-center justify-center text-themeRed shadow-inner">
+                <div class="w-7 h-7 bg-[#E8A598]/30 border border-[#D8C5B2] rounded-xl flex items-center justify-center text-themeRed shadow-inner">
                     <i class="fa-solid fa-ticket text-xs"></i>
                 </div>
                 <span class="font-bold text-stone-700 text-xs">보유 뽑기권</span>
@@ -286,52 +286,52 @@
         </div>
 
         <!-- GACHA MACHINE -->
-        <div id="gachaMachine" class="w-full sketch-gacha-body rounded-3xl flex flex-col items-center mb-3 relative">
-            <div class="w-full h-5 bg-themeRed border-b-2 border-[#2C2A29] rounded-t-[21px] flex items-center justify-between px-3">
-                <span class="w-8 h-1 bg-white/40 rounded-full"></span>
-                <span class="w-8 h-1 bg-white/40 rounded-full"></span>
+        <div id="gachaMachine" class="w-full sketch-gacha-body rounded-[24px] flex flex-col items-center mb-2.5 relative">
+            <div class="w-full h-4 bg-themeRed border-b-2 border-[#2C2A29] rounded-t-[21px] flex items-center justify-between px-3">
+                <span class="w-7 h-1 bg-white/40 rounded-full"></span>
+                <span class="w-7 h-1 bg-white/40 rounded-full"></span>
             </div>
 
-            <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2.5 relative">
+            <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
                 <div id="gachaDisplaySlot" class="sketch-poster rounded-xl overflow-hidden relative flex flex-col justify-between">
                     <!-- 뽑기 머신 포스터 (Gacha Page.png) -->
                     <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block">
                 </div>
             </div>
 
-            <div class="w-full bg-[#F7F3EC] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="w-full bg-[#F7F3EC] px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <!-- 하단 좌측 (Main 2.png) -->
-                <div class="shrink-0">
+                <div class="shrink-0 flex items-center">
                     <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
                 </div>
 
                 <!-- 우측 다이얼 & 배출구 -->
-                <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
                     <div class="flex flex-col items-center cursor-pointer shrink-0" onclick="drawCapsule()">
-                        <div id="turnDial" class="w-12 h-12 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
-                            <div class="w-8 h-3.5 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
+                        <div id="turnDial" class="w-11 h-11 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
+                            <div class="w-7 h-3 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
                         </div>
                     </div>
 
-                    <div class="w-14 h-12 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
+                    <div class="w-12 h-11 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
                         <div id="chuteExitArea" class="w-full h-full flex items-center justify-center"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="w-full h-3 bg-themeRed border-t-2 border-[#2C2A29] rounded-b-[21px]"></div>
+            <div class="w-full h-2.5 bg-themeRed border-t-2 border-[#2C2A29] rounded-b-[21px]"></div>
         </div>
 
         <!-- 1회 뽑기 버튼 -->
         <button id="draw1Btn" onclick="drawCapsule()" 
-            class="w-full py-3 bg-themeRed hover:bg-[#7A0401] text-white font-black text-xs sm:text-sm rounded-2xl shadow-xs border-b-2 border-[#630300] active:translate-y-0.5 active:border-b-0 transition-all flex items-center justify-center gap-1.5 mb-3">
+            class="w-full py-2.5 bg-themeRed hover:bg-[#7A0401] text-white font-black text-xs sm:text-sm rounded-2xl shadow-xs border-b-2 border-[#630300] active:translate-y-0.5 active:border-b-0 transition-all flex items-center justify-center gap-1.5 mb-2.5">
             <i class="fa-solid fa-gift"></i>
             <span>캡슐 뽑기 (1회 소모)</span>
         </button>
 
         <!-- 영수증 출력기 -->
-        <div class="w-full receipt-printer-shell rounded-2xl p-3 mb-3">
-            <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="w-full receipt-printer-shell rounded-2xl p-2.5 mb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="min-w-0 flex-1"></div>
                 <div class="flex items-center gap-1 shrink-0">
                     <button type="button" onclick="printGachaReceipt(true)"
@@ -728,7 +728,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v38');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v39');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -752,7 +752,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v38', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v39', JSON.stringify(state));
             renderUI();
         }
 
@@ -1137,7 +1137,7 @@
             const topColor = reward.grade === 'UR' ? '#940501' : '#F7F3EC';
             const bottomColor = reward.grade === 'UR' ? '#96baec' : '#E8A598';
             chute.innerHTML = `
-                <div class="w-9 h-9 rounded-full border-2 border-[#2C2A29] flex flex-col overflow-hidden shadow-2xs chute-capsule-drop">
+                <div class="w-8 h-8 rounded-full border-2 border-[#2C2A29] flex flex-col overflow-hidden shadow-2xs chute-capsule-drop">
                     <div class="w-full h-1/2" style="background-color: ${topColor};"></div>
                     <div class="w-full h-1/2" style="background-color: ${bottomColor};"></div>
                 </div>
