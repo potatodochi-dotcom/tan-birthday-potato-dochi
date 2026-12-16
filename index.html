@@ -95,9 +95,10 @@
         }
 
         .sketch-poster {
-            background-color: #F4EFE6;
+            background-color: #940501;
             border: 2px solid #2C2A29;
-            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            aspect-ratio: 2 / 1;
         }
 
         .receipt-printer-shell {
@@ -292,14 +293,14 @@
             </div>
 
             <div class="w-full bg-gradient-to-b from-[#E5DFD3] to-[#F4EFE6] border-b-2 border-[#2C2A29] p-2 relative">
-                <div id="gachaDisplaySlot" class="sketch-poster rounded-xl overflow-hidden relative flex flex-col justify-between">
+                <div id="gachaDisplaySlot" class="sketch-poster overflow-hidden relative flex flex-col justify-between">
                     <!-- 뽑기 머신 포스터 -->
-                    <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-cover block">
+                    <img src="Gacha Page.png" alt="Gacha Display Poster" class="w-full h-full object-contain block">
                 </div>
             </div>
 
             <div class="w-full bg-[#F7F3EC] px-2.5 py-1.5 flex items-center justify-between gap-2">
-                <!-- 하단 좌측 (Main 2.png) -->
+                <!-- 하단 좌측 (Main 2.png - 그대로 유지) -->
                 <div class="shrink-0 flex items-center">
                     <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
                 </div>
@@ -727,7 +728,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v42');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v43');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -751,7 +752,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v42', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v43', JSON.stringify(state));
             renderUI();
         }
 
