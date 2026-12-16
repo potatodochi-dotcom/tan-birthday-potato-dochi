@@ -65,11 +65,11 @@
             max-width: 420px;
         }
 
-        .design-top-overlay {
+        /* 바래지 않고 선명하게 보이도록 기본 블렌딩 유지 */
+        .design-top-clean {
             width: 100%;
             height: auto;
             display: block;
-            mix-blend-mode: screen;
             user-select: none;
             pointer-events: none;
         }
@@ -252,9 +252,9 @@
         
         <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-1">● 관리자 모드</span>
 
-        <!-- 상단 디자인 (Main.png) -->
+        <!-- 상단 디자인 (Main.png 선명하게 표시) -->
         <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center relative pt-1 pb-2 mb-1">
-            <img src="Main.png" alt="Happy Tan Day Header Design" class="design-top-overlay">
+            <img src="Main.png" alt="Happy Tan Day Header Design" class="design-top-clean">
         </header>
 
         <!-- TICKET COUNTER -->
@@ -284,15 +284,29 @@
                 </div>
             </div>
 
-            <div class="w-full bg-[#F7F3EC] p-3 flex flex-col gap-2.5">
-                <div class="flex items-center justify-end gap-3 pt-1">
+            <div class="w-full bg-[#F7F3EC] p-3 flex items-center justify-between gap-2">
+                <!-- 하단 좌측 라벨 (1월 22일 탄님 생일 / @TAN_0122 / @K_TAN0122) -->
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="bg-themeRed text-white font-black text-[10px] px-2 py-0.5 rounded-md border border-[#2C2A29] -rotate-1">
+                        1월 22일 탄님 생일
+                    </span>
+                    <span class="bg-[#940501] text-white font-bold text-[10px] px-1.5 py-0.5 rounded-sm border border-[#2C2A29]">
+                        @TAN_0122
+                    </span>
+                    <span class="bg-themeBlue text-stone-900 font-bold text-[10px] px-1.5 py-0.5 rounded-sm border border-[#2C2A29]">
+                        @K_TAN0122
+                    </span>
+                </div>
+
+                <!-- 다이얼 & 배출구 -->
+                <div class="flex items-center gap-2.5 shrink-0">
                     <div class="flex flex-col items-center cursor-pointer shrink-0" onclick="drawCapsule()">
-                        <div id="turnDial" class="w-14 h-14 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
-                            <div class="w-9 h-4 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
+                        <div id="turnDial" class="w-12 h-12 rounded-full bg-themeBlue border-2 border-[#2C2A29] flex items-center justify-center shadow-xs transition-transform active:scale-90 relative">
+                            <div class="w-8 h-3.5 bg-[#F7F3EC] border-2 border-[#2C2A29] rounded-full"></div>
                         </div>
                     </div>
 
-                    <div class="w-16 h-14 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
+                    <div class="w-14 h-12 bg-[#E5DFD3] border-2 border-[#2C2A29] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0">
                         <div id="chuteExitArea" class="w-full h-full flex items-center justify-center"></div>
                     </div>
                 </div>
@@ -707,7 +721,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v31');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v32');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -731,7 +745,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v31', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v32', JSON.stringify(state));
             renderUI();
         }
 
