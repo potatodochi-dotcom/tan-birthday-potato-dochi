@@ -62,10 +62,10 @@
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 420px;
+            max-width: 480px;
         }
 
-        /* 상단 헤더 이미지: 원본 색상 유지 + 카드 상단에 자연스럽게 배치 */
+        /* 상단 헤더 이미지: 시안 비율에 맞게 꽉 차고 자연스럽게 배치 */
         .design-top-img {
             width: 100%;
             height: auto;
@@ -74,14 +74,14 @@
             pointer-events: none;
         }
 
-        /* 캡슐 통 하단 좌측 이미지: 요리모자가 캡슐 통 왼쪽 밖으로 살짝 튀어나오도록 배치 */
+        /* 캡슐 통 하단 좌측 이미지: 요리모자가 왼쪽 테두리에 걸치고 달력/아이디가 다이얼 옆으로 오도록 배치 */
         .design-bottom-badge-img {
-            width: 228px;
+            width: 255px;
             max-width: none;
             height: auto;
             display: block;
-            margin-left: -26px;
-            margin-top: -8px;
+            margin-left: -34px;
+            margin-top: -10px;
             margin-bottom: -4px;
             position: relative;
             z-index: 20;
@@ -98,7 +98,7 @@
         .sketch-poster {
             background-color: #F4EFE6;
             border: 2px solid #2C2A29;
-            min-height: 165px;
+            min-height: 185px;
         }
 
         .receipt-printer-shell {
@@ -263,12 +263,12 @@
         </div>
     </div>
 
-    <div class="scrapbook-card rounded-[32px] p-4 sm:p-6 flex flex-col items-center my-auto relative">
+    <div class="scrapbook-card rounded-[32px] p-3 sm:p-4 flex flex-col items-center my-auto relative">
         
         <span id="adminStatusBadge" class="hidden text-themeRed font-sans font-bold text-[10px] self-start mb-1">● 관리자 모드</span>
 
         <!-- 상단 디자인 (Main 1.png) -->
-        <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-1 mb-2">
+        <header id="topDesignSlot" class="w-full flex flex-col items-center justify-center pt-0 pb-0.5 mb-1.5">
             <img src="Main 1.png" alt="Happy Tan Day Header Design" class="design-top-img">
         </header>
 
@@ -299,7 +299,7 @@
                 </div>
             </div>
 
-            <div class="w-full bg-[#F7F3EC] px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="w-full bg-[#F7F3EC] px-3 py-2 flex items-center justify-between gap-2">
                 <!-- 하단 좌측 (Main 2.png) -->
                 <div class="shrink-0">
                     <img src="Main 2.png" alt="Tan Birthday Badge" class="design-bottom-badge-img">
@@ -728,7 +728,7 @@
         let hiddenTriggerTimer = null;
 
         window.initApp = function() {
-            const saved = localStorage.getItem('tan_bday_scrapbook_v37');
+            const saved = localStorage.getItem('tan_bday_scrapbook_v38');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -752,7 +752,7 @@
         }
 
         window.saveApp = function() {
-            localStorage.setItem('tan_bday_scrapbook_v37', JSON.stringify(state));
+            localStorage.setItem('tan_bday_scrapbook_v38', JSON.stringify(state));
             renderUI();
         }
 
